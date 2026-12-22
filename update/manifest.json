@@ -1,8 +1,8 @@
 {
- "version": "0.6.3",
+ "version": "0.6.4",
  "boot": 1,
  "minShell": 99,
- "notes": "Bei fehlenden .ttp-Dateien zeigt der Dienstplaner jetzt, welche es sind.",
+ "notes": "Neue Dienste bekommen eine zufällige sechsstellige Nummer; dein Name wird einmal abgefragt und als Fahrer eingetragen.",
  "app": [
   {
    "path": "main.js",
@@ -14,7 +14,7 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "aa69c2e7282cd9963d1abd033ee25319b072083ccbaf9201368d684d39edd6f7"
+   "sha256": "14eb0d1c2116dcbebcdebd1b4cda6b9074ba5a3bceb9388ddb133d1a740bc8f6"
   },
   {
    "path": "web/core.js",
@@ -22,7 +22,7 @@
   },
   {
    "path": "web/index.html",
-   "sha256": "a27e68b37a5653d38d63096f6887c8b214129805e209f139978dd3e2319920a5"
+   "sha256": "fc86cb623793ce855b22d1ebb7ba4a89a564dd89c255d2a09770db443267605b"
   },
   {
    "path": "web/vendor/Barlow-LICENSE.txt",

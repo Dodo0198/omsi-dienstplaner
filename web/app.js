@@ -11,7 +11,10 @@ let begSet = '';
 const clockNow = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const tick = () => { if (!begSet && !sug && document.activeElement !== $('aBeg')) $('aBeg').value = S.auto.beg = clockNow(); };
 const AUTO = { beg: '06:00', len: 360, line: '', from: '', pause: true, home: true, stay: false, op: '', bus: '', must: '' };
-const blank = () => ({ nr: '1', drv: '', bus: '', note: '', date: S.date, legs: [] });
+// Fahrername gilt für alle Maps; neue Dienste bekommen eine zufällige sechsstellige Nummer
+const me = () => { try { return localStorage.getItem('omsi-dienst-fahrer') ?? ''; } catch { return ''; } };
+const newNr = () => { const used = new Set((S.duties ?? []).map(d => d.nr)); let n; do n = String(100000 + Math.floor(Math.random() * 900000)); while (used.has(n)); return n; };
+const blank = () => ({ nr: newNr(), drv: me(), bus: '', note: '', date: S.date, legs: [] });
 const duty = () => S.duties[S.cur];
 
 // ---- Speichern im Browser: Map in IndexedDB, Dienste je Map in localStorage
@@ -177,7 +180,7 @@ function propose() {
       $('aMsg').textContent = A.must && C.suggest(P, { ...o, must: '' }).length ? `Ein Dienst mit Linie ${A.must} lässt sich mit diesen Angaben nicht bilden. Ändere Beginn, Dienstlänge, Unternehmen oder Bus, oder erlaube Leerfahrten.` : alt ? 'Kein passender Dienst endet wieder am Startort. Ohne „Am Startort enden“ oder mit Leerfahrten gibt es Vorschläge.' : 'Mit diesen Angaben gibt es keinen Dienst. Ändere Beginn, Linie oder Startort, oder prüfe Datum und Tagesart.'; return; }
   }
   sug.n = (sug.n + 1) % sug.list.length; const r = sug.list[sug.n]; const lines = routes(r.legs); mark();
-  if (duty().legs.length && !duty().auto) { const b = blank(), n = parseInt(duty().nr, 10); if (n) b.nr = String(n + 1); b.drv = duty().drv; S.duties.push(b); S.cur = S.duties.length - 1; }
+  if (duty().legs.length && !duty().auto) { const b = blank(); b.drv = b.drv || duty().drv; S.duties.push(b); S.cur = S.duties.length - 1; }
   Object.assign(duty(), { auto: true, date: S.date, legs: r.legs.map(l => l.key), back: r.back });
   fill(); render(); const dn = C.check(r.legs, lim()).trips;
   $('aGo').textContent = sug.list.length > 1 ? 'Anderer Vorschlag' : 'Dienst vorschlagen';
@@ -193,6 +196,14 @@ $('list').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'more') { shown += 120; list(); } else if (b.dataset.add) addKeys([b.dataset.add]); else if (b.dataset.tour) addKeys(filtered().filter(l => l.tk === b.dataset.tour).map(l => l.key)); };
 $('legs').onclick = e => { if (e.target.closest('[data-back]')) { mark(); fresh(); duty().back = false; render(); return; } const k = e.target.closest('button')?.dataset.rm; if (k) { mark(); fresh(); duty().auto = false; duty().legs = duty().legs.filter(x => x !== k); render(); } };
 $('band').onclick = e => { const i = e.target.closest('button')?.dataset.i; if (i) $('leg' + i).scrollIntoView({ block: 'center' }); };
+// Fahrername: beim ersten Start fragen, in den Einstellungen änderbar
+const setMe = n => { n = n.trim(); try { localStorage.setItem('omsi-dienst-fahrer', n); } catch {} $('meset').value = n; if (n) { for (const d of S.duties) if (!d.drv) d.drv = n; save(); fill(); } };
+$('meset').value = me(); $('meset').onchange = () => setMe($('meset').value);
+$('meok').onclick = () => { setMe($('mename').value); $('medlg').close(); };
+$('meskip').onclick = () => { try { localStorage.setItem('omsi-dienst-fahrer', ''); } catch {} $('medlg').close(); };
+$('medlg').oncancel = () => $('meskip').click();
+$('mename').onkeydown = e => { if (e.key === 'Enter') $('meok').click(); };
+if ((() => { try { return localStorage.getItem('omsi-dienst-fahrer') === null; } catch { return false; } })()) setTimeout(() => { if (!$('updd').open) $('medlg').showModal(); }, 600);
 // Reiter links: Vorschlagen, Fahrten, Übersicht, Regeln
 const tab = id => { for (const b of document.querySelectorAll('#tabs button')) { const on = b.dataset.tab === id; b.setAttribute('aria-selected', on); $(b.dataset.tab).hidden = !on; } try { localStorage.setItem('omsi-dienst-tab', id); } catch {} };
 $('tabs').onclick = e => { const id = e.target.closest('button')?.dataset.tab; if (id) tab(id); };
@@ -206,7 +217,7 @@ $('ua').onchange = () => { S.ua = $('ua').checked; fillLines(); autoFrom(); list
 $('stops').onchange = () => { S.stops = $('stops').checked; save(); };
 for (const k of ['nr', 'drv', 'bus', 'note']) $(k).oninput = () => { duty()[k] = $(k).value; if (k === 'nr') card(); save(); };
 for (const k in OPT) $(k).onchange = () => { const v = parseInt($(k).value, 10); S.opt[k] = v >= 0 ? v : OPT[k]; $(k).value = S.opt[k]; if (k === 'dead') { makeNet(); autoFrom(); } fresh(); render(); };
-$('new').onclick = () => { mark(); const b = blank(), n = parseInt(duty().nr, 10); if (n) b.nr = String(n + 1); b.drv = duty().drv; S.duties.push(b); S.cur = S.duties.length - 1; fresh(); fill(); render(); };
+$('new').onclick = () => { mark(); const b = blank(); b.drv = b.drv || duty().drv; S.duties.push(b); S.cur = S.duties.length - 1; fresh(); fill(); render(); };
 $('del').onclick = () => { mark(); S.duties.splice(S.cur, 1); if (!S.duties.length) S.duties = [blank()]; S.cur = Math.max(0, S.cur - 1); go(); };
 $('duty').onchange = () => { S.cur = +$('duty').value; go(); };
 $('undo').onclick = () => { const u = undo.pop(); if (!u) return; [S.duties, S.cur] = JSON.parse(u); go(); };
