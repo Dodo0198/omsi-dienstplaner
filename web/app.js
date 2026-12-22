@@ -276,6 +276,8 @@ async function listFrom(hit) {
   roots = Object.fromEntries(maps.filter((x, i) => has[i]).map(x => [x.name, () => deskFiles(`${hit}/maps/${x.name}`)]));
   mapList(); $('msg').textContent = `${D.preview ? 'Ordner geöffnet.' : `OMSI 2 gefunden: ${winPath(hit)}.`} ${Object.keys(roots).length} Maps stehen zur Auswahl.`;
 }
+// Statuszeilen oben rechts: ganzer Text als Tooltip, falls sie abgeschnitten sind
+for (const id of ['src', 'msg']) new MutationObserver(() => { $(id).title = $(id).textContent; }).observe($(id), { childList: true, characterData: true, subtree: true });
 updates();
 // Updates (nur im Programm): neue Version aus dem GitHub-Repository melden und auf Klick installieren
 async function updates() {

@@ -1,8 +1,8 @@
 {
- "version": "0.7.0.2",
+ "version": "0.7.0.3",
  "boot": 1,
  "minShell": 99,
- "notes": "Versionsnummer und Update-Suche in den Einstellungen sind wieder da",
+ "notes": "Hinweise zur Map und zum OMSI-Ordner stehen jetzt klein oben rechts neben „Neu einlesen“",
  "app": [
   {
    "path": "main.js",
@@ -14,7 +14,7 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "7135d07e2dd1a6840a5533274f10f6b9d1c23fd4b84cebb468ff9c0335490046"
+   "sha256": "7bb41c08ec84d1bc3c80ac850492d7835191c10420a43ce2e6a590eb1b67684a"
   },
   {
    "path": "web/core.js",
@@ -22,7 +22,7 @@
   },
   {
    "path": "web/index.html",
-   "sha256": "218b5da09c3ab72a2b74a7076e7a90b386a4a761e34b2f5af97c31f988e99908"
+   "sha256": "e0bc441148c86778b8e9425f593e9b542f32348a8264e686ee2d211679f99ba1"
   },
   {
    "path": "web/vendor/Barlow-LICENSE.txt",
