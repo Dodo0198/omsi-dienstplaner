@@ -402,12 +402,21 @@ function makePdf() {
   p.setFillColor(247, 198, 0).rect(0, 0, 210, 34, 'F'); f(1, 26); p.text(t(x.title), 14, 16); f(0, 11); p.text(t(x.sub), 14, 23); if (x.who) p.text(t(x.who), 14, 29);
   x.sums.forEach(([a, b], i) => { f(0, 9); p.text(t(a), 14 + i * 31, 42); f(1, 15); p.text(t(b), 14 + i * 31, 49); }); y = 57;
   p.setDrawColor(150);
+  // IBIS-Eingabe wie in der App: schwarzes Feld, Bezeichnung normal, Wert fett, weiße Schrift
+  const ibisBadge = (x, X, Y) => {
+    const parts = [['Linie', x.line], ['Route', x.route], ['Ziel', x.dest]].filter(q => q[1]);
+    const w = parts.map(([a, b]) => { f(0, 9); const wa = p.getTextWidth(a + ' '); f(1, 10); return wa + p.getTextWidth(t(String(b))); });
+    const W = w.reduce((s, v) => s + v, 0) + (parts.length - 1) * 3.2 + 5;
+    p.setFillColor(23, 23, 26).roundedRect(X, Y - 4.4, W, 6.2, 1.2, 1.2, 'F'); p.setTextColor(255);
+    let cx = X + 2.5; parts.forEach(([a, b], i) => { f(0, 9); p.text(a + ' ', cx, Y); const wa = p.getTextWidth(a + ' '); f(1, 10); p.text(t(String(b)), cx + wa, Y); cx += w[i] + 3.2; });
+    p.setTextColor(0);
+  };
   const gap = ([c, txt]) => { f(c !== 'turn', 9); const W = p.splitTextToSize(t(txt), 145); page(W.length * 4.5 + 2.5); if (c === 'brk') p.setFillColor(240, 237, 225).rect(14, y - 4.2, 182, 6.4, 'F');
     if (c === 'err') p.setTextColor(184, 19, 43); p.text(W, 48, y); p.setTextColor(0); y += 4.5 * W.length + 1.5; };
   x.r.items.forEach(({ l, g }, i) => {
     if (i) between({ l, g }).forEach(gap);
     f(1, 11); const N = p.splitTextToSize(t(`${l.from} - ${l.to}`), 118); page(13 + N.length * 5); p.line(14, y - 4, 196, y - 4); y += 1;
-    p.text(`${C.clock(l.s)} – ${C.clock(l.e)}`, 14, y); p.text(N, 48, y); p.text(t(l.route), 196, y, { align: 'right' }); y += 5 * N.length; f(0, 9); p.text(t(`${under(l)}${l.bus ? ', ' + l.bus : ''}`), 48, y); const ib = C.ibisText(ibis(l)); if (ib) { y += 4.6; f(1, 9); p.text(t('IBIS: ' + ib), 48, y); } y += 6;
+    p.text(`${C.clock(l.s)} – ${C.clock(l.e)}`, 14, y); p.text(N, 48, y); p.text(t(l.route), 196, y, { align: 'right' }); y += 5 * N.length; f(0, 9); p.text(t(`${under(l)}${l.bus ? ', ' + l.bus : ''}`), 48, y); const ib = ibis(l); if (C.ibisText(ib)) { y += 6.2; ibisBadge(ib, 48, y); y += 1.6; } y += 6;
     if (S.stops) { f(0, 9); for (const [a, b] of stopRows(l)) { page(5); p.text(a, 48, y); p.text(t(b), 60, y); y += 4.3; } y += 2; }
   });
   after(x.r).forEach(gap);

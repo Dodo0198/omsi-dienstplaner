@@ -1,9 +1,15 @@
 {
- "version": "0.7.0.9",
+ "version": "0.7.0.10",
  "boot": 1,
  "minShell": 99,
- "notes": "Versionsnummer in den Einstellungen und unter dem Titel sauberer gesetzt",
+ "notes": "IBIS-Eingabe (Linie, Route, Ziel) im PDF schwarz hinterlegt wie in der App",
  "history": [
+  {
+   "version": "0.7.0.10",
+   "notes": [
+    "IBIS-Eingabe (Linie, Route, Ziel) im PDF schwarz hinterlegt wie in der App"
+   ]
+  },
   {
    "version": "0.7.0.9",
    "notes": [
@@ -183,7 +189,7 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "36cba4cbd8518f33048899a4cc92b854149d54af58c278e4557b1f3676a2550b"
+   "sha256": "07ee8b10f26b5034f9fbd2e64c59494181225457b88ce4d5941214189fdc4e7e"
   },
   {
    "path": "web/core.js",
