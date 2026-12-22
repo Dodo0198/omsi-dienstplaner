@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const D = window.omsiHost, C = Core, WD = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(x => String(x).padStart(2, '0')).join('-');
-const OPT = { pre: 10, post: 5, turn: 3, brk: 30, maxd: 270, wait: 90, dead: 0 };
+const OPT = { pre: 5, post: 5, turn: 3, brk: 15, maxd: 270, wait: 90, dead: 0 };
 const VER = 4; // ältere gespeicherte Maps werden neu eingelesen
 let ivuOf = new Map(), ibis = () => ({}), map, demo = false, data, day, all = [], byKey = new Map(), missing = 0, many = false, shown = 120, view = 'c', undo = [], roots = {}, sug = null, net = null;
 let S = { date: today, kind: '', ua: true, stops: false, opt: { ...OPT }, duties: [], cur: 0 };
@@ -29,7 +29,7 @@ function useMap(m, isDemo) {
   try { localStorage.setItem('omsi-dienst-karte', isDemo ? '' : m.folder || m.name); } catch {}
   map = m; demo = isDemo; undo = []; let old = null;
   try { old = JSON.parse(localStorage.getItem(sk())); } catch {}
-  S = { date: today, kind: '', ua: true, stops: false, duties: [], cur: 0, ops: {}, ...old, opt: { ...OPT, ...old?.opt }, auto: { ...AUTO, ...old?.auto, beg: begSet || clockNow() } };
+  S = { date: today, kind: '', ua: true, stops: false, duties: [], cur: 0, ops: {}, ...old, opt: { ...OPT, ...old?.opt, ...(old?.opt && !old.optV ? { pre: old.opt.pre === 10 ? 5 : old.opt.pre, brk: old.opt.brk === 30 ? 15 : old.opt.brk } : {}) }, optV: 2, auto: { ...AUTO, ...old?.auto, beg: begSet || clockNow() } };
   if ('stick' in S.auto) { delete S.auto.stick; S.auto.line = ''; }
   if (!S.duties.length) S.duties = [blank()];
   S.cur = Math.min(S.cur, S.duties.length - 1);
@@ -193,7 +193,7 @@ $('band').onclick = e => { const i = e.target.closest('button')?.dataset.i; if (
 // Reiter links: Vorschlagen, Fahrten, Übersicht, Regeln
 const tab = id => { for (const b of document.querySelectorAll('#tabs button')) { const on = b.dataset.tab === id; b.setAttribute('aria-selected', on); $(b.dataset.tab).hidden = !on; } try { localStorage.setItem('omsi-dienst-tab', id); } catch {} };
 $('tabs').onclick = e => { const id = e.target.closest('button')?.dataset.tab; if (id) tab(id); };
-tab((t => ['tV', 'tF', 'tO', 'tR'].includes(t) ? t : 'tV')((() => { try { return localStorage.getItem('omsi-dienst-tab'); } catch {} })()));
+tab((t => ['tV', 'tF', 'tR'].includes(t) ? t : 'tV')((() => { try { return localStorage.getItem('omsi-dienst-tab'); } catch {} })()));
 if (D.frame) document.documentElement.classList.add('frame');
 $('seg').onclick = e => { const v = e.target.dataset.v; if (v) { view = v; shown = 120; list(); $('list').scrollTop = 0; } };
 for (const id of ['line', 'from', 'q']) $(id).addEventListener('input', () => { shown = 120; list(); });

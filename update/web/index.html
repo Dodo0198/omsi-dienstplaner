@@ -82,7 +82,7 @@ summary{cursor:pointer;font-size:14px;color:var(--teal);min-height:26px}.st{marg
 @media (max-width:900px),(max-height:600px){body{display:block;overflow:auto;height:auto}main{grid-template-columns:minmax(0,1fr)}.pane+.pane{border-left:0;border-top:2px solid var(--ink)}.tab,#legs,#tF #list{max-height:none;overflow:visible}#tF{overflow:visible}#card{flex:none}.tb{height:auto;flex-wrap:wrap;padding-block:8px}#map{width:180px}#maps{flex-wrap:wrap;margin-left:0}}
 </style>
 <main>
-<section class="pane"><div class="tabs" role="tablist" id="tabs"><button role="tab" data-tab="tV">Vorschlagen</button><button role="tab" data-tab="tF">Fahrten</button><button role="tab" data-tab="tO">Übersicht</button><button role="tab" data-tab="tR">Regeln</button></div>
+<section class="pane"><div class="tabs" role="tablist" id="tabs"><button role="tab" data-tab="tV">Vorschlagen</button><button role="tab" data-tab="tF">Fahrten</button><button role="tab" data-tab="tR">Regeln</button></div>
 <div class="tab" id="tV" role="tabpanel"><div class="f"><label>Dienstbeginn ab<input type="time" id="aBeg"></label><label>Dienstlänge etwa<select id="aLen"></select></label>
 <label>Nur diese Linie<select id="aLine"></select></label><label>Diese Linie soll vorkommen<select id="aMust"></select></label><label>Start an<select id="aFrom"></select></label>
 <label>Verkehrsunternehmen<select id="aOp"></select></label>
@@ -97,7 +97,7 @@ summary{cursor:pointer;font-size:14px;color:var(--teal);min-height:26px}.st{marg
 <label class="chk"><input type="checkbox" id="ua">Nur Linien, die für Spieler freigegeben sind</label>
 <div class="seg" id="seg"><button data-v="c">Anschlüsse</button><button data-v="a">Alle Fahrten</button><button data-v="t">Umläufe</button></div>
 <div id="list"></div></div>
-<div class="tab" id="tO" role="tabpanel" hidden><div class="row" style="justify-content:space-between;align-items:center"><p class="mut" id="ovn" style="margin:0;flex:1 1 300px;font-size:14px"></p><button id="ovc">Übersicht kopieren</button></div><div id="ovl"></div></div>
+<div id="tO" hidden><div class="row" style="justify-content:space-between;align-items:center"><p class="mut" id="ovn" style="margin:0;flex:1 1 300px;font-size:14px"></p><button id="ovc">Übersicht kopieren</button></div><div id="ovl"></div></div>
 <div class="tab" id="tR" role="tabpanel" hidden><h3>Zeiten und Grenzwerte</h3><div class="f">
 <label>Vorbereitung (min)<input type="number" min="0" id="pre"></label><label>Abschluss (min)<input type="number" min="0" id="post"></label>
 <label>Wendezeit mindestens (min)<input type="number" min="0" id="turn"></label><label>Gilt als Pause ab (min)<input type="number" min="1" id="brk"></label>

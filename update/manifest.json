@@ -1,11 +1,11 @@
 {
- "version": "0.5.1",
+ "version": "0.5.2",
  "minShell": 2,
- "notes": "Neues Layout ohne Scrollen, Fensterknöpfe in der gelben Titelleiste, Einstellungen mit Kreuz oben rechts.",
+ "notes": "Reiter Übersicht entfernt, Vorbereitung 5 min und Pause ab 15 min als Standard.",
  "files": [
   {
    "path": "app.js",
-   "sha256": "7098b28d9448ed2fc33ab71e03b3cb18b4a8c962960badfb2bddbb86b67b02fb"
+   "sha256": "eaa2c77334145b31d85229b7dbc5118c4a320e62675073a20cbafc063b480955"
   },
   {
    "path": "core.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "e2e86198b17cc32ac7b53ae1c069fe30d5dc20d937d5b9ad301f81b2acddd124"
+   "sha256": "3874c31f7f9c86fb5c8dd4e03bae3572e8407633a7e5972f30f6022c09271f68"
   },
   {
    "path": "vendor/Barlow-LICENSE.txt",
