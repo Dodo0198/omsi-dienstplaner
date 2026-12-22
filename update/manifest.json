@@ -1,11 +1,11 @@
 {
- "version": "0.5.2",
+ "version": "0.5.3",
  "minShell": 2,
- "notes": "Reiter Übersicht entfernt, Vorbereitung 5 min und Pause ab 15 min als Standard.",
+ "notes": "Update-Fenster beim Start, im Zahnrad wählbar: nachfragen oder automatisch installieren.",
  "files": [
   {
    "path": "app.js",
-   "sha256": "eaa2c77334145b31d85229b7dbc5118c4a320e62675073a20cbafc063b480955"
+   "sha256": "605fcb990cee89263e838c0561b3e3cccbd4e02a38b9d31044f79950f71e335b"
   },
   {
    "path": "core.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "3874c31f7f9c86fb5c8dd4e03bae3572e8407633a7e5972f30f6022c09271f68"
+   "sha256": "44c72d0afc94eade8215f2d7bfe9477ffd2ce3e20da39514d5e83d663f99672f"
   },
   {
    "path": "vendor/Barlow-LICENSE.txt",
