@@ -1,8 +1,8 @@
 {
- "version": "0.7.0.5",
+ "version": "0.7.0.6",
  "boot": 1,
  "minShell": 99,
- "notes": "Dienstübersicht erscheint im Tab Fahrten unter der Anschlussliste\n„nie gemischt“ in den Auswahllisten entfernt",
+ "notes": "Hinweistext oben rechts steht mittig zu den Buttons",
  "app": [
   {
    "path": "main.js",
@@ -22,7 +22,7 @@
   },
   {
    "path": "web/index.html",
-   "sha256": "42dc4f58dd800ea9f1e342df38238a609ebb1cab1ca75b64ef82373023f3a840"
+   "sha256": "a50285410baf67562be4e07a83340e505c873cdd48c48d7ebc1d5dfb338fdccc"
   },
   {
    "path": "web/vendor/Barlow-LICENSE.txt",
