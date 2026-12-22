@@ -1,58 +1,67 @@
 {
- "version": "0.5.3",
- "minShell": 2,
- "notes": "Update-Fenster beim Start, im Zahnrad wählbar: nachfragen oder automatisch installieren.",
- "files": [
+ "version": "0.6.0",
+ "boot": 1,
+ "minShell": 99,
+ "notes": "Ab jetzt kommen auch Änderungen am Programmgerüst als Update, ohne neues Setup.",
+ "app": [
   {
-   "path": "app.js",
+   "path": "main.js",
+   "sha256": "532186296dc6eb71bc6c4ff29b4d1de65c8769f01ff8b9541954ec7097495adc"
+  },
+  {
+   "path": "preload.js",
+   "sha256": "2274e803d6eaa57c9668bf3149c11fcc8f0aa9a6fc8353d6792e843304331d56"
+  },
+  {
+   "path": "web/app.js",
    "sha256": "605fcb990cee89263e838c0561b3e3cccbd4e02a38b9d31044f79950f71e335b"
   },
   {
-   "path": "core.js",
+   "path": "web/core.js",
    "sha256": "efa35ffd65f163f9f994c4ebd5cfb207fbdc444609173c910432dafff2237d4e"
   },
   {
-   "path": "index.html",
+   "path": "web/index.html",
    "sha256": "44c72d0afc94eade8215f2d7bfe9477ffd2ce3e20da39514d5e83d663f99672f"
   },
   {
-   "path": "vendor/Barlow-LICENSE.txt",
+   "path": "web/vendor/Barlow-LICENSE.txt",
    "sha256": "4877e0c1b66f0b16cc3ebc4801c4def24c06252f618b9229428b20c7387aa0c0"
   },
   {
-   "path": "vendor/barlow-latin-400-normal.woff2",
+   "path": "web/vendor/barlow-latin-400-normal.woff2",
    "sha256": "b0a8ad37ac45f5fb22ced461576db72e44e295107aad7a9c8a7a4bad728fd03b"
   },
   {
-   "path": "vendor/barlow-latin-500-normal.woff2",
+   "path": "web/vendor/barlow-latin-500-normal.woff2",
    "sha256": "cd759df8ef9efc98fee14307b4eb5ba27f08b1f8f2f3ad2872432e25c89907a8"
   },
   {
-   "path": "vendor/barlow-latin-600-normal.woff2",
+   "path": "web/vendor/barlow-latin-600-normal.woff2",
    "sha256": "4b52ddd4836b592df0e4832b8286956883cdc651b015126bdd18f184b7f90cc3"
   },
   {
-   "path": "vendor/barlow-semi-condensed-latin-500-normal.woff2",
+   "path": "web/vendor/barlow-semi-condensed-latin-500-normal.woff2",
    "sha256": "0d7513795eaf8fdab7f340144841bd2d9fac7d9303c03aa6b525a2c908e9b371"
   },
   {
-   "path": "vendor/barlow-semi-condensed-latin-600-normal.woff2",
+   "path": "web/vendor/barlow-semi-condensed-latin-600-normal.woff2",
    "sha256": "f158417e9207b5362f9b71a2fe779ce5bb836ad972f38445c3163af39d2c998d"
   },
   {
-   "path": "vendor/barlow-semi-condensed-latin-700-normal.woff2",
+   "path": "web/vendor/barlow-semi-condensed-latin-700-normal.woff2",
    "sha256": "fb958c8c20a05552ac8a85d925d96028d52565792650e941a5fe96b6997aa5cb"
   },
   {
-   "path": "vendor/fonts.css",
+   "path": "web/vendor/fonts.css",
    "sha256": "3f291894fca29b5f5c1e35753fed3f72e0b4ebb588ab1d99f9a660fb22cd0d71"
   },
   {
-   "path": "vendor/jspdf.umd.min.js",
+   "path": "web/vendor/jspdf.umd.min.js",
    "sha256": "98ccf17aa10c20bb1301762618fcc9b6ab3a4e7f26b6071d64d0b41154df3875"
   },
   {
-   "path": "vorschau.js",
+   "path": "web/vorschau.js",
    "sha256": "3d6b1827bf2ac55ff95844ec1536b63f4903b20f52bb2761b179152e39b5ef5e"
   }
  ]

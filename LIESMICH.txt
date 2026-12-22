@@ -19,7 +19,8 @@ SETUP BAUEN
 UPDATES
    Das installierte Programm schaut beim Start auf GitHub (Dodo0198/omsi-dienstplaner) nach
    einer neuen Version und zeigt oben "Jetzt aktualisieren". Ein Klick lädt sie und startet neu.
-   Nur wenn dort steht, dass ein neues Setup nötig ist: neue ZIP entpacken, npm run setup.
+   Ab Version 0.6.0 kommt das ganze Programm als Update, ein neues Setup ist praktisch nie
+   mehr nötig (nur bei einer neuen Electron-Version; dann steht es im Update-Fenster).
 
 NEUE VERSION VON HAND
    Nur die geänderten Dateien ersetzen. npm install ist dann meist nicht nötig.
@@ -30,3 +31,4 @@ FÜR DAS REPOSITORY
 web\         Oberfläche und Berechnung
 main.js      Fenster, Ordnerauswahl, Lesezugriff, Speichern
 preload.js   Brücke zwischen Oberfläche und Windows
+boot.js      Starter: nimmt die neueste Version (installiert oder per Update geladen)
