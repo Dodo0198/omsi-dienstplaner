@@ -57,7 +57,7 @@ function fillLines() {
 const opsIn = () => [...new Set(pool().map(l => l.op))].sort((a, b) => a.localeCompare(b, 'de'));
 function autoFrom() {
   const A = S.auto, m = new Map(), os = opsIn(); if (!os.includes(A.op)) A.op = '';
-  $('aOp').innerHTML = `<option value="">${os.length > 1 ? 'Alle, nie gemischt' : os[0] || 'Nicht erkannt'}</option>` + (os.length > 1 ? os.map(x => `<option>${esc(x)}</option>`).join('') : ''); $('aOp').value = os.length > 1 ? A.op : ''; if (![...$('aLine').options].some(o => o.value === A.line)) A.line = '';
+  $('aOp').innerHTML = `<option value="">${os.length > 1 ? 'Alle' : os[0] || 'Nicht erkannt'}</option>` + (os.length > 1 ? os.map(x => `<option>${esc(x)}</option>`).join('') : ''); $('aOp').value = os.length > 1 ? A.op : ''; if (![...$('aLine').options].some(o => o.value === A.line)) A.line = '';
   for (const l of pool()) if ((!A.line || l.route === A.line || l.svc) && (!l.svc || S.opt.dead) && (!A.op || l.op === A.op) && busOk(l, A.bus)) { const k = C.place(l.from); if (!m.has(k) || l.from.length < m.get(k).length) m.set(k, l.from); }
   if (!m.has(A.from)) A.from = '';
   $('aFrom').innerHTML = '<option value="">Beliebig</option>' + [...m].sort((a, b) => a[1].localeCompare(b[1], 'de')).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('');
@@ -207,7 +207,8 @@ $('medlg').oncancel = () => $('meskip').click();
 $('mename').onkeydown = e => { if (e.key === 'Enter') $('meok').click(); };
 if ((() => { try { return localStorage.getItem('omsi-dienst-fahrer') === null; } catch { return false; } })()) setTimeout(() => { if (!$('updd').open) $('medlg').showModal(); }, 600);
 // Reiter links: Vorschlagen, Fahrten, Übersicht, Regeln
-const tab = id => { for (const b of document.querySelectorAll('#tabs button')) { const on = b.dataset.tab === id; b.setAttribute('aria-selected', on); $(b.dataset.tab).hidden = !on; } try { localStorage.setItem('omsi-dienst-tab', id); } catch {} };
+// Der Kasten mit der Dienstübersicht steht unter „Dienst vorschlagen“ oder unter der Fahrtenliste
+const tab = id => { if (id === 'tF') $('list').after($('sum')); else if (id === 'tV') $('aMsg').after($('sum')); for (const b of document.querySelectorAll('#tabs button')) { const on = b.dataset.tab === id; b.setAttribute('aria-selected', on); $(b.dataset.tab).hidden = !on; } try { localStorage.setItem('omsi-dienst-tab', id); } catch {} };
 $('tabs').onclick = e => { const id = e.target.closest('button')?.dataset.tab; if (id) tab(id); };
 tab((t => ['tV', 'tF', 'tR'].includes(t) ? t : 'tV')((() => { try { return localStorage.getItem('omsi-dienst-tab'); } catch {} })()));
 if (D.frame) document.documentElement.classList.add('frame');

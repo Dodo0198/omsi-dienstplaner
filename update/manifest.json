@@ -1,8 +1,8 @@
 {
- "version": "0.7.0.4",
+ "version": "0.7.0.5",
  "boot": 1,
  "minShell": 99,
- "notes": "Dienstübersicht mit Zeitband steht jetzt unter „Dienst vorschlagen“",
+ "notes": "Dienstübersicht erscheint im Tab Fahrten unter der Anschlussliste\n„nie gemischt“ in den Auswahllisten entfernt",
  "app": [
   {
    "path": "main.js",
@@ -14,7 +14,7 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "7bb41c08ec84d1bc3c80ac850492d7835191c10420a43ce2e6a590eb1b67684a"
+   "sha256": "ec6fa0bd9b513f592528d67fa5b6bb8aadb332f62bcc6ae8ad1f4cb4df12bbbb"
   },
   {
    "path": "web/core.js",
@@ -22,7 +22,7 @@
   },
   {
    "path": "web/index.html",
-   "sha256": "87d33a82fcf3992b2b0a19415e8eecf36750050e2d88179ec8d65bf25f82f51d"
+   "sha256": "42dc4f58dd800ea9f1e342df38238a609ebb1cab1ca75b64ef82373023f3a840"
   },
   {
    "path": "web/vendor/Barlow-LICENSE.txt",
