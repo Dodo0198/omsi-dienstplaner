@@ -1,8 +1,8 @@
 {
- "version": "0.7.0.6",
+ "version": "0.7.0.7",
  "boot": 1,
  "minShell": 99,
- "notes": "Hinweistext oben rechts steht mittig zu den Buttons",
+ "notes": "Programm nutzt wieder die ganze Fensterhöhe\nKasten mit der Dienstübersicht hat runde Ecken",
  "app": [
   {
    "path": "main.js",
@@ -22,7 +22,7 @@
   },
   {
    "path": "web/index.html",
-   "sha256": "a50285410baf67562be4e07a83340e505c873cdd48c48d7ebc1d5dfb338fdccc"
+   "sha256": "168cb124a94f2526e0c046e3aa1a73f9892ba3a668063499266229308c89253b"
   },
   {
    "path": "web/vendor/Barlow-LICENSE.txt",
