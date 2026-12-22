@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Dienstplaner für OMSI 2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Vorschau eines Windows-Programms für den Bussimulator OMSI 2: liest die Fahrpläne einer Map und stellt daraus einen Fahrerdienst zusammen, von Hand oder als automatischer Vorschlag. Wählbar sind Map, Datum, Linie, Unternehmen, Solo- oder Gelenkbus und Dienstfahrten; die Dienstkarte lässt sich als PDF speichern. Gelber Kopf mit Zeitband, darunter Fahrtenliste und Karte. Auch: Dienstkarte, Fahrplan, duty planner.">
+<link rel="stylesheet" href="vendor/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#18181a);--ink:light-dark(#17171a,#f2f1ec);--mut:light-dark(#5c5b57,#b3b1a9);--line:light-dark(#d9d7cf,#3b3a38);--soft:light-dark(#f5f3ea,#232325);--y:#f7c600;--k:#17171a;--red:light-dark(#b8132b,#ff8087);--teal:light-dark(#00687a,#62c9da)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,.big,button,.ln{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:700}h2{font-size:26px;line-height:1.1;margin:0}
+.w{max-width:1240px;margin:auto;padding:0 clamp(16px,3vw,36px)}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border:1px solid var(--mut);border-radius:4px;background:var(--bg);padding:8px 12px}
+input,select,textarea{width:100%}button{font-weight:600;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button.p{background:var(--k);color:#fff;border-color:var(--k)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mut)}label>input,label>select,label>textarea{display:block;color:var(--ink);font-size:16px;margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.err{color:var(--red)}.mut{color:var(--mut)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--y);color:var(--k);padding:26px 0 22px}#maps{margin:16px 0 10px;align-items:end}#maps label{flex:1 1 260px;max-width:420px;color:var(--k)}#map{background:#fff;color:#17171a;border-color:var(--k);font-weight:600}
+header button{background:transparent;color:var(--k);border-color:var(--k)}header button.p{background:var(--k);color:#fff}header :focus-visible{outline-color:var(--k)}
+#src{margin:6px 0 0;max-width:70ch}#msg{margin:6px 0 0;font-weight:600}#upd{margin:10px 0 0;padding:8px 12px;background:#fff;border:2px solid #111;border-radius:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:70ch}#upd[hidden]{display:none}#updt{flex:1 1 30ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 34px;margin:22px 0 12px}.facts div{font-size:14px}.facts .big{display:block;font-size:30px;font-weight:700;line-height:1.1}
+#band{position:relative;height:64px;background:#0000001a;border-radius:4px;overflow:hidden}
+#band button{position:absolute;top:0;height:100%;min-height:0;padding:0 2px;background:var(--k);color:#fff;border:0;border-radius:2px;overflow:hidden;font-size:16px}
+#band button.bad{background:#b8132b}#band i{position:absolute;bottom:0;height:8px;background:#fff}#band i.d{height:100%;background:repeating-linear-gradient(135deg,#17171a 0 3px,transparent 3px 8px)}
+#ax{position:relative;height:22px;font-size:13px}#ax span{position:absolute;transform:translateX(-50%)}
+</style>
+<header><div class="w">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:start"><h1>Dienstplaner für OMSI 2</h1><button id="cfg" aria-label="Einstellungen" title="Einstellungen" style="flex:none;width:46px;padding:9px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path stroke-width="3" d="M12 1.5v3.6M12 18.9v3.6M1.5 12h3.6M18.9 12h3.6M4.6 4.6l2.5 2.5M16.9 16.9l2.5 2.5M4.6 19.4l2.5-2.5M16.9 7.1l2.5-2.5"/></svg></button></div>
+<div class="row" id="maps"><label>Map<select id="map"></select></label><button id="open">OMSI-Ordner öffnen</button><button id="again" hidden>Neu einlesen</button></div>
+<p id="src"></p><p id="msg" role="status"></p><div id="upd" role="status" hidden><span id="updt"></span><button class="p" id="updgo">Jetzt aktualisieren</button></div>
+<div class="facts" id="facts"></div><div id="band" aria-label="Zeitband des Dienstes"></div><div id="ax"></div>
+</div></header>
+<style>dialog{width:min(620px,calc(100vw - 32px));border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#000a}dialog .row{margin-top:14px}dialog button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}</style>
+<dialog id="dlg" aria-labelledby="dlgt"><h2 id="dlgt">Einstellungen</h2>
+<label style="margin-top:14px">OMSI-2-Pfad<input id="path" spellcheck="false" autocomplete="off" placeholder="C:\Program Files (x86)\Steam\steamapps\common\OMSI 2"></label>
+<p class="mut" style="margin:8px 0 0">Der Ordner, in dem „maps“ liegt. Auf einem neuen PC sucht das Programm ihn beim Start selbst.</p><p id="pathm" role="status" style="margin:8px 0 0;font-weight:600"></p>
+<div class="row"><button class="p" id="pathok">Speichern</button><button id="pathauto">Automatisch suchen</button><button id="pathdir">Ordner auswählen</button><button id="pathx">Schließen</button></div>
+<h2 style="margin-top:26px;font-size:20px">IBIS-Codes</h2><p id="hofn" style="margin:8px 0 0"></p><p class="mut" style="margin:6px 0 0">Die .hof-Datei liegt in den Busordnern unter OMSI 2\Vehicles. Normalerweise findet das Programm sie selbst.</p>
+<div class="row"><button id="hofpick">Andere .hof-Datei wählen</button></div><p class="mut" id="ver"></p></dialog>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}main.w{padding-block:30px 50px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#list{max-height:460px}}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.seg{display:flex;border-bottom:2px solid var(--ink);margin-top:6px}.seg button{flex:1;border:0;border-radius:4px 4px 0 0;background:none;padding:8px 4px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#list{max-height:680px;overflow-y:auto}
+.t{display:grid;grid-template-columns:98px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.t b{font-weight:600}.t small{display:block;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.ln{display:inline-block;background:var(--y);color:var(--k);font-weight:700;padding:0 7px;border-radius:3px;margin-right:6px}.ln.sv{background:var(--soft);color:var(--ink);border:1px solid var(--mut)}
+.tour{padding:16px 0 4px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.empty{padding:22px 0;color:var(--mut)}
+</style>
+<main class="w"><section>
+<h2>Dienst vorschlagen lassen</h2>
+<div class="f"><label>Dienstbeginn ab<input type="time" id="aBeg"></label><label>Dienstlänge etwa<select id="aLen"></select></label>
+<label>Nur diese Linie<select id="aLine"></select></label><label>Diese Linie soll vorkommen<select id="aMust"></select></label><label>Start an<select id="aFrom"></select></label>
+<label>Verkehrsunternehmen<select id="aOp"></select></label>
+<label>Bus<select id="aBus"><option value="">Beides, nie gemischt</option><option value="s">Nur Solobus</option><option value="g">Nur Gelenkbus</option></select></label>
+<label>Dienst- und Leerfahrten<select id="dead"><option value="0">Keine</option><option value="10">Erlaubt, je bis 10 min</option><option value="20">Erlaubt, je bis 20 min</option><option value="30">Erlaubt, je bis 30 min</option></select></label></div>
+<div class="row" style="gap:0 18px"><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="aPause" style="width:20px;min-height:20px;margin:0">Pause einplanen</label><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="aHome" style="width:20px;min-height:20px;margin:0">Am Startort enden</label><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="aStay" style="width:20px;min-height:20px;margin:0">Möglichst auf einem Umlauf bleiben</label></div>
+<button class="p" id="aGo">Dienst vorschlagen</button><p id="aMsg" role="status"></p>
+<h2 style="margin-top:30px">Fahrten</h2>
+<div class="f"><label>Datum<input type="date" id="date"></label><label>Tagesart<select id="kind"><option value="">Automatisch</option><option value="s">Schultag</option><option value="f">Ferientag</option><option value="h">Feiertag</option></select></label>
+<label>Linie<select id="line"></select></label><label>Ab Uhrzeit<input type="time" id="from"></label>
+<label style="grid-column:1/-1">Suche nach Haltestelle, Ziel oder Umlauf<input type="search" id="q"></label></div>
+<p id="day" class="mut" style="margin:0 0 4px"></p>
+<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="ua" style="width:20px;min-height:20px;margin:0">Nur Linien, die für Spieler freigegeben sind</label>
+<div class="seg" id="seg"><button data-v="c">Anschlüsse</button><button data-v="a">Alle Fahrten</button><button data-v="t">Umläufe</button></div>
+<div id="list"></div></section>
+<style>
+#card{border:2px solid var(--ink);border-radius:4px;margin-top:14px}
+#card .h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;background:var(--soft);border-bottom:2px solid var(--ink)}
+#legs{padding:0 14px}#legs .gap{padding:7px 0 7px 108px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line)}#legs .brk{background:var(--soft);color:var(--ink);font-weight:600}#legs .err{color:var(--red);font-weight:600}
+.ib{display:inline-flex;flex-wrap:wrap;gap:0 12px;margin-top:4px;padding:2px 9px;border-radius:3px;background:var(--ink);color:var(--bg);font-size:15px}.ib b{font-size:17px}
+summary{cursor:pointer;font-size:14px;color:var(--teal);min-height:28px}.st{margin:0 0 6px;padding:0;list-style:none;font-size:14px}.st li{display:grid;grid-template-columns:52px 1fr}
+.op{border-top:1px solid var(--line);padding-top:10px}.op .mut{font-size:14px}
+#set{margin-top:22px}#set summary{font-size:16px;min-height:44px}
+</style>
+<section><div class="row" style="justify-content:space-between"><h2>Dienst</h2><div class="row"><button id="undo">Rückgängig</button><button id="new">Neuer Dienst</button></div></div>
+<div class="row" style="margin-top:12px"><label style="flex:1">Gespeicherte Dienste<select id="duty"></select></label><button id="del">Löschen</button></div>
+<div id="card"><div class="h"><label>Dienstnummer<input id="nr"></label><label>Fahrer<input id="drv"></label><label>Bus<input id="bus"></label></div>
+<div id="legs"></div>
+<div style="padding:14px"><label>Notiz<textarea id="note" rows="2"></textarea></label></div></div>
+<div class="row" style="margin-top:14px"><button class="p" id="pdf">Als PDF speichern</button><button id="copy">Als Text kopieren</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="stops" style="width:20px;min-height:20px;margin:0">mit allen Haltestellen</label></div>
+<p id="out" role="status"></p>
+<details id="set"><summary>Zeiten und Grenzwerte</summary><div class="f">
+<label>Vorbereitung (min)<input type="number" min="0" id="pre"></label><label>Abschluss (min)<input type="number" min="0" id="post"></label>
+<label>Wendezeit mindestens (min)<input type="number" min="0" id="turn"></label><label>Gilt als Pause ab (min)<input type="number" min="1" id="brk"></label>
+<label>Fahrzeit ohne Pause höchstens (min)<input type="number" min="1" id="maxd"></label><label>Anschluss suchen bis (min)<input type="number" min="1" id="wait"></label></div></details>
+<details id="opd"><summary style="font-size:16px;min-height:44px">Verkehrsunternehmen zuordnen</summary><p class="mut">Das Unternehmen wird aus dem Namen der KI-Fahrzeuggruppe jedes Umlaufs abgeleitet. Busgattungen wie Xbus oder Gelenkbus zählen nicht als Unternehmen. Gib zwei Unternehmen denselben Namen, um sie zusammenzulegen. Ein leeres Feld stellt die Erkennung wieder her.</p><div id="opl" style="display:grid;gap:10px"></div></details>
+</section></main>
+<style>
+#ov{border-top:2px solid var(--ink);padding-block:26px 60px}#ovl{margin-top:14px;max-height:640px;overflow-y:auto}
+.o{display:grid;grid-template-columns:90px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.6fr) 90px;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.o.hd{font-weight:600;font-size:14px}.o>*{overflow-wrap:anywhere}
+@media(max-width:600px){.o{grid-template-columns:60px minmax(0,1fr)}.o>*{grid-column:2}.o>:first-child{grid-column:1;grid-row:1/5}.o.hd{display:none}}
+</style>
+<section class="w" id="ov"><div class="row" style="justify-content:space-between"><h2>Linien, Unternehmen und Busse</h2><button id="ovc">Übersicht kopieren</button></div>
+<p class="mut" id="ovn" style="margin:8px 0 0"></p><div id="ovl"></div></section>
+<script src="vendor/jspdf.umd.min.js"></script><script src="vorschau.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body></html>

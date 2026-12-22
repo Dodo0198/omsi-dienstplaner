@@ -1,0 +1,32 @@
+Dienstplaner für OMSI 2
+
+EINMALIG VORBEREITEN
+1. Node.js (LTS) von https://nodejs.org installieren.
+2. Diese ZIP-Datei in einen eigenen Ordner entpacken, zum Beispiel C:\Dienstplaner.
+3. Den Ordner im Explorer öffnen, oben in die Adresszeile cmd tippen, Enter drücken.
+4. Im schwarzen Fenster eingeben:   npm install
+   Das lädt einige hundert MB und dauert ein paar Minuten.
+
+PROGRAMM STARTEN
+   npm start
+
+SETUP BAUEN
+   npm run setup
+   Ergebnis: dist\Dienstplaner-Setup-<Version>.exe
+   Meldet das Fenster "Cannot create symbolic link": in Windows den Entwicklermodus
+   einschalten oder das schwarze Fenster als Administrator öffnen, dann wiederholen.
+
+UPDATES
+   Das installierte Programm schaut beim Start auf GitHub (Dodo0198/omsi-dienstplaner) nach
+   einer neuen Version und zeigt oben "Jetzt aktualisieren". Ein Klick lädt sie und startet neu.
+   Nur wenn dort steht, dass ein neues Setup nötig ist: neue ZIP entpacken, npm run setup.
+
+NEUE VERSION VON HAND
+   Nur die geänderten Dateien ersetzen. npm install ist dann meist nicht nötig.
+
+FÜR DAS REPOSITORY
+   node tools/update.js "Was ist neu"   schreibt den Ordner update\ für GitHub.
+
+web\         Oberfläche und Berechnung
+main.js      Fenster, Ordnerauswahl, Lesezugriff, Speichern
+preload.js   Brücke zwischen Oberfläche und Windows

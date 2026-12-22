@@ -1,0 +1,45 @@
+{
+  "name": "dienstplaner-omsi2",
+  "productName": "Dienstplaner OMSI 2",
+  "version": "0.4.0",
+  "description": "Stellt aus OMSI-2-Fahrplänen Fahrerdienste zusammen",
+  "author": "Dienstplaner",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "setup": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "de.dienstplaner.omsi2",
+    "asar": false,
+    "electronLanguages": [
+      "de",
+      "en-US"
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**",
+      "!web/auszug.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Dienstplaner-Setup-${version}.exe"
+    }
+  }
+}
