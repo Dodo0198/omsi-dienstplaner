@@ -1,12 +1,12 @@
 {
- "version": "0.6.1",
+ "version": "0.6.2",
  "boot": 1,
  "minShell": 99,
- "notes": "Fehler beim Einlesen von Ahlheim 5 behoben.",
+ "notes": "Update-Suche findet neue Versionen sofort (ohne 5 Minuten Wartezeit bei GitHub).",
  "app": [
   {
    "path": "main.js",
-   "sha256": "532186296dc6eb71bc6c4ff29b4d1de65c8769f01ff8b9541954ec7097495adc"
+   "sha256": "2fb102f1f165d456c1fac56d6ff6731ab9ee3b479d63a3c3f425fa89f58a4073"
   },
   {
    "path": "preload.js",

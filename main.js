@@ -4,7 +4,11 @@ const fs = require('node:fs/promises'), path = require('node:path'), crypto = re
 
 // Updates: das ganze Programm (main.js, preload.js, web/) wird nachgeladen, und zwar ausschließlich aus diesem GitHub-Repository.
 // Gestartet wird es von boot.js; ältere Setups ohne boot.js starten main.js direkt.
-const REPO = 'Dodo0198/omsi-dienstplaner', RAW = process.env.DIENSTPLANER_UPDATE_URL || `https://raw.githubusercontent.com/${REPO}/main/update/`;
+const REPO = 'Dodo0198/omsi-dienstplaner', FIXED = process.env.DIENSTPLANER_UPDATE_URL;
+// raw.githubusercontent.com hält Dateien bis zu 5 Minuten im Zwischenspeicher. Deshalb erst den neuesten Stand (Commit) bei GitHub
+// erfragen und die Dateien genau dieses Stands laden; klappt das nicht, gilt der Zweig main.
+let RAW = FIXED || `https://raw.githubusercontent.com/${REPO}/main/update/`;
+const fresh = async () => { if (FIXED) return; try { const r = await net().fetch(`https://api.github.com/repos/${REPO}/commits/main`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.sha' } }); const sha = (await r.text()).trim(); if (r.ok && /^[0-9a-f]{40}$/.test(sha)) RAW = `https://raw.githubusercontent.com/${REPO}/${sha}/update/`; } catch {} };
 const B = global.dienstplaner ?? { boot: 0, updDir: path.join(app.getPath('userData'), 'app'), dir: __dirname, version: app.getVersion(),
   newer: (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; } };
 const current = { version: B.version, dir: path.join(B.dir, 'web') };
@@ -14,11 +18,11 @@ const SAFE = /^(?!.*\.\.)[\w-]+(\/[\w.-]+)*\.(html|js|css|json|woff2|txt)$/;
 const needSetup = m => (m.boot ?? 99) > B.boot;
 ipcMain.handle('version', () => current.version);
 ipcMain.handle('updateCheck', async () => {
-  const m = await get(RAW + 'manifest.json', 'json');
+  await fresh(); const m = await get(RAW + 'manifest.json', 'json');
   return { current: current.version, latest: m.version, notes: m.notes ?? '', available: B.newer(m.version, current.version), setup: needSetup(m) };
 });
 ipcMain.handle('updateInstall', async () => {
-  const m = await get(RAW + 'manifest.json', 'json'); if (needSetup(m)) throw new Error('Für diese Version ist ein neues Setup nötig.');
+  await fresh(); const m = await get(RAW + 'manifest.json', 'json'); if (needSetup(m)) throw new Error('Für diese Version ist ein neues Setup nötig.');
   const dst = B.updDir, tmp = dst + '.neu'; await fs.rm(tmp, { recursive: true, force: true });
   for (const f of m.app) {
     if (!SAFE.test(f.path)) throw new Error('Ungültiger Dateiname in der Update-Liste: ' + f.path);
