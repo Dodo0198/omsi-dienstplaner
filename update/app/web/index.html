@@ -79,7 +79,7 @@ main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height
 .empty{padding:18px 0;color:var(--mut)}
 .dh{display:flex;gap:8px;align-items:center;flex:none}.dh button,.tb button,.ft button{white-space:nowrap}.dh h2{font-size:22px;margin-right:auto}.dh select{width:auto;max-width:260px}
 #card{border:2px solid var(--ink);border-radius:4px;margin-top:10px;flex:1;min-height:0;display:flex;flex-direction:column}
-#card .h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 12px;background:var(--soft);border-bottom:2px solid var(--ink);flex:none}
+#card .h{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 12px;background:var(--soft);border-bottom:2px solid var(--ink);flex:none}
 #legs{padding:0 12px;flex:1;min-height:0;overflow-y:auto}#legs .gap{padding:6px 0 6px 102px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line)}#legs .brk{background:var(--soft);color:var(--ink);font-weight:600}#legs .err{color:var(--red);font-weight:600}
 #card .nt{padding:8px 12px;flex:none;border-top:1px solid var(--line)}#note{min-height:38px;height:38px;resize:vertical}
 .ft{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;flex:none}#out{margin:0;font-size:14px}
@@ -115,7 +115,7 @@ summary{cursor:pointer;font-size:14px;color:var(--teal);min-height:26px}.st{marg
 <label>Fahrzeit ohne Pause höchstens (min)<input type="number" min="1" id="maxd"></label><label>Anschluss suchen bis (min)<input type="number" min="1" id="wait"></label></div><h3 style="margin-top:18px">Verkehrsunternehmen zuordnen</h3><p class="mut">Das Unternehmen wird aus dem Namen der KI-Fahrzeuggruppe jedes Umlaufs abgeleitet. Busgattungen wie Xbus oder Gelenkbus zählen nicht als Unternehmen. Gib zwei Unternehmen denselben Namen, um sie zusammenzulegen. Ein leeres Feld stellt die Erkennung wieder her.</p><div id="opl" style="display:grid;gap:10px"></div></div>
 </section>
 <section class="pane" id="dp"><div class="dh"><h2>Dienst</h2><button id="undo">Rückgängig</button><button id="new">Neuer Dienst</button></div><div class="dh" style="margin-top:8px"><select id="duty" aria-label="Gespeicherte Dienste" style="flex:1;max-width:none"></select><button id="del">Löschen</button></div>
-<div id="card"><div class="h"><label>Dienstnummer<input id="nr"></label><label>Fahrer<input id="drv"></label><label>Bus<select id="bus"></select></label></div>
+<div id="card"><div class="h"><label>Dienstnummer<input id="nr"></label><label>Fahrer<input id="drv"></label></div>
 <div id="legs"></div>
 <div class="nt"><label>Notiz<textarea id="note" rows="2"></textarea></label></div></div>
 <div class="ft"><button class="p" id="pdf">Als PDF speichern</button><button id="copy">Als Text kopieren</button><label class="chk"><input type="checkbox" id="stops">mit allen Haltestellen</label></div>

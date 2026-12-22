@@ -1,8 +1,8 @@
 {
- "version": "0.7.0",
+ "version": "0.7.0.1",
  "boot": 1,
  "minShell": 99,
- "notes": "Busauswahl zeigt die Repaints aus den Repaint-Ordnern der Busse, sortiert nach Bus und Ordner (z. B. MB_C2_EN_BVG – rep_GN)\nEs werden nur Busse mit passender .hof der Map angezeigt\nBemerkung unter „IBIS-Codes der Linien“ im PDF entfernt\nVersionsnummern können jetzt vierstellig sein (kleine Updates z. B. 0.7.0.1)",
+ "notes": "Buskachel entfernt",
  "app": [
   {
    "path": "main.js",
@@ -14,7 +14,7 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "cb9b2823ab302fe8e282e9fff5132143c23ec37cc75e332fc42beb8b5ecfadb3"
+   "sha256": "ba659608dd47e01929dd8ffec2046b9ed828ec9ae6bf681c28d7752e61e7b4a5"
   },
   {
    "path": "web/core.js",
@@ -22,7 +22,7 @@
   },
   {
    "path": "web/index.html",
-   "sha256": "a351e4621258fe6be501833000f4d965fa202442bf9b9780c803c012946cd9a8"
+   "sha256": "218b5da09c3ab72a2b74a7076e7a90b386a4a761e34b2f5af97c31f988e99908"
   },
   {
    "path": "web/vendor/Barlow-LICENSE.txt",

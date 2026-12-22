@@ -14,8 +14,7 @@ const AUTO = { beg: '06:00', len: 360, line: '', from: '', pause: true, home: tr
 // Fahrername gilt für alle Maps; neue Dienste bekommen eine zufällige sechsstellige Nummer
 const me = () => { try { return localStorage.getItem('omsi-dienst-fahrer') ?? ''; } catch { return ''; } };
 const newNr = () => { const used = new Set((S.duties ?? []).map(d => d.nr)); let n; do n = String(100000 + Math.floor(Math.random() * 900000)); while (used.has(n)); return n; };
-const lastBus = () => { try { return localStorage.getItem('omsi-dienst-bus') ?? ''; } catch { return ''; } };
-const blank = () => ({ nr: newNr(), drv: me(), bus: lastBus(), note: '', date: S.date, legs: [] });
+const blank = () => ({ nr: newNr(), drv: me(), note: '', date: S.date, legs: [] });
 const duty = () => S.duties[S.cur];
 
 // ---- Speichern im Browser: Map in IndexedDB, Dienste je Map in localStorage
@@ -94,7 +93,7 @@ function fill() {
   $('date').value = S.date; $('kind').value = S.kind; $('ua').checked = S.ua; $('stops').checked = S.stops;
   for (const k in OPT) $(k).value = S.opt[k];
   if (!duty().drv && me()) duty().drv = me();
-  for (const k of ['nr', 'drv', 'note']) $(k).value = duty()[k]; fillBus();
+  for (const k of ['nr', 'drv', 'note']) $(k).value = duty()[k];
 }
 const legsOf = d => d.legs.map(k => byKey.get(k)).filter(Boolean).sort((a, b) => a.s - b.s);
 const pool = () => all.filter(l => l.runs && l.svc !== 'Pause' && (!S.ua || l.user));
@@ -218,7 +217,7 @@ $('date').onchange = () => { if (!$('date').value) return; S.date = duty().date 
 $('kind').onchange = () => { S.kind = $('kind').value; load(); render(); };
 $('ua').onchange = () => { S.ua = $('ua').checked; fillLines(); autoFrom(); list(); save(); };
 $('stops').onchange = () => { S.stops = $('stops').checked; save(); };
-for (const k of ['nr', 'drv', 'bus', 'note']) $(k).oninput = () => { duty()[k] = $(k).value; if (k === 'bus') try { localStorage.setItem('omsi-dienst-bus', $(k).value); } catch {} if (k === 'nr') card(); save(); };
+for (const k of ['nr', 'drv', 'note']) $(k).oninput = () => { duty()[k] = $(k).value; if (k === 'nr') card(); save(); };
 for (const k in OPT) $(k).onchange = () => { const v = parseInt($(k).value, 10); S.opt[k] = v >= 0 ? v : OPT[k]; $(k).value = S.opt[k]; if (k === 'dead') { makeNet(); autoFrom(); } fresh(); render(); };
 $('new').onclick = () => { mark(); const b = blank(); b.drv = b.drv || duty().drv; S.duties.push(b); S.cur = S.duties.length - 1; fresh(); fill(); render(); };
 $('del').onclick = () => { mark(); S.duties.splice(S.cur, 1); if (!S.duties.length) S.duties = [blank()]; S.cur = Math.max(0, S.cur - 1); go(); };
@@ -268,7 +267,7 @@ async function read(n) {
 
 // ---- OMSI 2 auf dem PC finden. Es wird nur gelesen.
 const savedPath = () => { try { return localStorage.getItem('omsi-pfad') || ''; } catch { return ''; } };
-const savePath = p => { try { p ? localStorage.setItem('omsi-pfad', p) : localStorage.removeItem('omsi-pfad'); } catch {} setTimeout(() => busScan(), 0); };
+const savePath = p => { try { p ? localStorage.setItem('omsi-pfad', p) : localStorage.removeItem('omsi-pfad'); } catch {} };
 const cleanPath = p => p.trim().replace(/^["']+|["']+$/g, '').replaceAll('\\', '/').replace(/\/+$/, '').replace(/\/maps$/i, '');
 const winPath = p => /^[a-z]:/i.test(p) ? p.replaceAll('/', '\\') : p;
 async function listFrom(hit) {
@@ -276,54 +275,6 @@ async function listFrom(hit) {
   const maps = (await D.fs.readdir(hit + '/maps')).filter(x => x.isDirectory), has = await Promise.all(maps.map(x => ok2(`${hit}/maps/${x.name}/TTData`)));
   roots = Object.fromEntries(maps.filter((x, i) => has[i]).map(x => [x.name, () => deskFiles(`${hit}/maps/${x.name}`)]));
   mapList(); $('msg').textContent = `${D.preview ? 'Ordner geöffnet.' : `OMSI 2 gefunden: ${winPath(hit)}.`} ${Object.keys(roots).length} Maps stehen zur Auswahl.`;
-}
-// Bus: Auswahl der Repaints. Weg: .bus -> [model] -> [CTC] Repaint-Ordner -> .cti-Dateien, Name hinter [item].
-// Gelesen werden nur Busordner, in denen die .hof der gewählten Map liegt.
-var FOLDERS = [], REPS = new Map(), scanning = new Set();
-const NOBUS = /(^|[^a-z])(ki|ai)([^a-z]|$)|parked|_trail|trail[^a-z]|anh(a|ä)nger|nachläufer/i;
-const hofKey = s => String(s ?? '').toLowerCase().replace(/\.hof$/, '').replace(/[^a-z0-9äöüß]/g, '');
-const readLines = async f => C.decode(await D.fs.readFile(f)).split(/\r\n|\n|\r/);
-const cfgAfter = (t, k, n = 1) => { const i = t.findIndex(x => x.trim().toLowerCase() === k); return i >= 0 ? (t[i + n] ?? '').trim() : ''; };
-async function busScan() {
-  FOLDERS = []; REPS = new Map();
-  const V = savedPath() + '/Vehicles'; if (!savedPath() || !await ok2(V)) return fillBus();
-  const dirs = (await D.fs.readdir(V).catch(() => [])).filter(x => x.isDirectory && !NOBUS.test(x.name)).map(x => x.name);
-  for (let i = 0; i < dirs.length; i += 25) await Promise.all(dirs.slice(i, i + 25).map(async d => {
-    const all = await D.fs.readdir(`${V}/${d}`).catch(() => []);
-    const buses = all.filter(x => x.isFile && /\.bus$/i.test(x.name) && !NOBUS.test(x.name)).map(x => x.name);
-    if (buses.length) FOLDERS.push({ dir: d, path: `${V}/${d}`, buses, hofs: all.filter(x => x.isFile && /\.hof$/i.test(x.name)).map(x => hofKey(x.name)) });
-  }));
-  fillBus();
-}
-async function repScan(F) {
-  if (REPS.has(F.dir) || scanning.has(F.dir)) return; scanning.add(F.dir);
-  const models = new Map(); // Modell-cfg -> Busnamen
-  for (const b of F.buses) { try { const t = await readLines(`${F.path}/${b}`), m = cfgAfter(t, '[model]').replaceAll('\\', '/'); if (!m) continue; const n = cfgAfter(t, '[friendlyname]', 2) || b.replace(/\.bus$/i, ''); (models.get(m.toLowerCase()) ?? models.set(m.toLowerCase(), { m, names: new Set() }).get(m.toLowerCase())).names.add(n); } catch {} }
-  const folders = new Map(); // Repaint-Ordner -> Busnamen
-  for (const { m, names } of models.values()) { try { const r = cfgAfter(await readLines(`${F.path}/${m}`), '[ctc]', 2).replaceAll('\\', '/').replace(/\/+$/, ''); if (!r) continue; const g = folders.get(r.toLowerCase()) ?? folders.set(r.toLowerCase(), { r, names: new Set() }).get(r.toLowerCase()); names.forEach(n => g.names.add(n)); } catch {} }
-  const out = [];
-  for (const { r, names } of folders.values()) {
-    const ctis = (await D.fs.readdir(`${F.path}/${r}`).catch(() => [])).filter(x => x.isFile && /\.cti$/i.test(x.name));
-    const reps = new Set();
-    for (const c of ctis) { try { const t = await readLines(`${F.path}/${r}/${c.name}`); t.forEach((x, i) => { if (x.trim().toLowerCase() === '[item]' && t[i + 1]?.trim()) reps.add(t[i + 1].trim()); }); } catch {} }
-    const bus = [...names].sort((a, b) => a.length - b.length || a.localeCompare(b))[0], rep = r.split('/').at(-1);
-    for (const x of reps) out.push({ group: `${F.dir} – ${rep}`, label: x, value: `${x} – ${bus}`, bus: [...names].join(', ') });
-  }
-  REPS.set(F.dir, out.sort((a, b) => a.group.localeCompare(b.group, 'de') || a.label.localeCompare(b.label, 'de', { numeric: true })));
-  scanning.delete(F.dir); fillBus();
-}
-function fitFolders() {
-  if (demo || !map) return [];
-  const want = new Set([map.hof?.file, ...(map.layers ?? []).flatMap(l => Object.values(l.ai ?? {}).map(g => g.hof))].map(hofKey).filter(Boolean));
-  return FOLDERS.filter(F => F.hofs.some(h => want.has(h)));
-}
-function fillBus() {
-  const v = duty().bus ?? '', fs = fitFolders(); fs.forEach(repScan);
-  const busy = fs.some(F => !REPS.has(F.dir)), fit = fs.flatMap(F => REPS.get(F.dir) ?? []), G = new Map();
-  for (const b of fit) (G.get(b.group) ?? G.set(b.group, []).get(b.group)).push(b);
-  const has = fit.some(b => b.value === v);
-  $('bus').innerHTML = `<option value="">${fit.length ? 'Bus wählen' : busy ? 'Repaints werden gelesen …' : FOLDERS.length ? 'Kein Bus mit passender .hof' : 'Keine Busse gefunden'}</option>` + (v && !has ? `<option>${esc(v)}</option>` : '') + [...G].map(([g, L]) => `<optgroup label="${esc(g)}">${L.map(b => `<option value="${esc(b.value)}" title="${esc(b.bus)}">${esc(b.label)}</option>`).join('')}</optgroup>`).join('');
-  $('bus').value = v;
 }
 async function findOmsi(fresh) {
   const ok = async p => { try { return await D.fs.exists(p + '/maps'); } catch { return false; } };
@@ -390,7 +341,7 @@ $('pathok').onclick = async () => {
 // ---- Ausgabe
 function lines() {
   const d = duty(), r = C.check(legsOf(d), lim());
-  return { d, r, title: `Dienst ${d.nr}`, sub: `${map.name}, ${WD[day.wd]}, ${S.date.split('-').reverse().join('.')}`, who: [many && r.items.length && 'Unternehmen: ' + [...new Set(r.items.map(x => x.l.op))].join(', '), (() => { const U = [...new Set(r.items.map(x => ivuNr(x.l)).filter(Boolean))]; return U.length ? (U.length > 1 ? 'IVU-Umläufe: ' : 'IVU-Umlauf: ') + U.join(', ') : ''; })(), d.drv && 'Fahrer: ' + d.drv, d.bus && 'Bus: ' + d.bus].filter(Boolean).join('   '),
+  return { d, r, title: `Dienst ${d.nr}`, sub: `${map.name}, ${WD[day.wd]}, ${S.date.split('-').reverse().join('.')}`, who: [many && r.items.length && 'Unternehmen: ' + [...new Set(r.items.map(x => x.l.op))].join(', '), (() => { const U = [...new Set(r.items.map(x => ivuNr(x.l)).filter(Boolean))]; return U.length ? (U.length > 1 ? 'IVU-Umläufe: ' : 'IVU-Umlauf: ') + U.join(', ') : ''; })(), d.drv && 'Fahrer: ' + d.drv].filter(Boolean).join('   '),
     sums: [['Beginn', C.clock(r.start)], ['Ende', C.clock(r.end)], ['Dienstlänge', C.span(r.len)], ['Fahrzeit', C.span(r.drive)], ['Pausen', C.span(r.pause)], ...(r.dead ? [['Dienstfahrten', C.span(r.dead)]] : [])] };
 }
 function ibisLines(legs) {
@@ -456,7 +407,7 @@ useMap(C.build('', []), true); mapList();
   if (!m && stored.length) m = await getMap('map:' + [...stored].sort(nat)[0]);
   if (!m && D.sample) try { m = await D.sample(); await putMap(m); await listStored(); } catch {}
   if (m && demo && !reading) useMap(m, false); mapList();
-  await findOmsi(); busScan();
+  await findOmsi();
 })();
 
 }
