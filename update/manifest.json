@@ -1,11 +1,11 @@
 {
- "version": "0.5.0",
+ "version": "0.5.1",
  "minShell": 2,
- "notes": "Neues Layout ohne Scrollen, Fensterknöpfe in der gelben Titelleiste.",
+ "notes": "Neues Layout ohne Scrollen, Fensterknöpfe in der gelben Titelleiste, Einstellungen mit Kreuz oben rechts.",
  "files": [
   {
    "path": "app.js",
-   "sha256": "f9472ecfb31466c15f97688e55ef9092ecf355794e78a046c24d9ea48aa6c894"
+   "sha256": "7098b28d9448ed2fc33ab71e03b3cb18b4a8c962960badfb2bddbb86b67b02fb"
   },
   {
    "path": "core.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "5742f4bd2778d52f79463d5ed408930a4d9cb1dc9bc7711c3dfb5fd03fdf03ea"
+   "sha256": "e2e86198b17cc32ac7b53ae1c069fe30d5dc20d937d5b9ad301f81b2acddd124"
   },
   {
    "path": "vendor/Barlow-LICENSE.txt",

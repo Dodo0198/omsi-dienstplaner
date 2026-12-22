@@ -305,6 +305,7 @@ async function deskFiles(root) {
 // Einstellungen: OMSI-Pfad
 $('cfg').onclick = () => { hofInfo(); $('path').value = winPath(savedPath()); $('pathm').textContent = ''; $('dlg').showModal(); if (!savedPath()) $('pathauto').click(); };
 $('pathx').onclick = () => $('dlg').close();
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) { const r = $('dlg').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $('dlg').close(); } }); // Klick daneben schließt
 function hofInfo() { $('hofn').textContent = demo ? 'Wähle zuerst eine Map aus.' : map.hof ? `Für ${map.name} wird „${map.hof.file}“ verwendet.${Object.keys(map.hof.ivu ?? {}).length ? ` Sie enthält ${Object.keys(map.hof.ivu).length} IVU-Umläufe.` : ''}` : `Für ${map.name} wurde keine passende .hof gefunden.`; $('hofpick').disabled = demo; }
 // Selbst gewählte .hof beim Neu-Einlesen frisch lesen (sonst fehlen neue Angaben wie IVU-Umläufe)
 async function ownHof(h) { if (!h.path) return null; try { const x = C.parseHof(C.decode(await D.fs.readFile(h.path))); if (!x.routes.length) return null; x.file = h.file; x.path = h.path; x.own = true; return x; } catch { return null; } }
