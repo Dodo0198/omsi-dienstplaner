@@ -283,19 +283,27 @@ async function busScan() {
   const V = savedPath() + '/Vehicles'; if (!savedPath() || !await ok2(V)) return fillBus();
   const out = [], dirs = (await D.fs.readdir(V).catch(() => [])).filter(x => x.isDirectory).map(x => x.name);
   for (let i = 0; i < dirs.length; i += 25) await Promise.all(dirs.slice(i, i + 25).map(async d => {
-    const L = (await D.fs.readdir(`${V}/${d}`).catch(() => [])).filter(x => x.isFile && /\.bus$/i.test(x.name) && !NOBUS.test(x.name) && !NOBUS.test(d));
+    const all = await D.fs.readdir(`${V}/${d}`).catch(() => []), hofs = all.filter(x => x.isFile && /\.hof$/i.test(x.name)).map(x => hofKey(x.name));
+    const L = all.filter(x => x.isFile && /\.bus$/i.test(x.name) && !NOBUS.test(x.name) && !NOBUS.test(d));
     for (const f of L) { try { const t = C.decode(await D.fs.readFile(`${V}/${d}/${f.name}`)).split(/\r\n|\n|\r/), k = t.findIndex(x => x.trim().toLowerCase() === '[friendlyname]');
       const mk = k >= 0 ? (t[k + 1] ?? '').trim() : '', md = k >= 0 ? (t[k + 2] ?? '').trim() : '';
-      out.push({ group: d.replace(/_/g, ' '), name: md || mk || f.name.replace(/\.bus$/i, ''), file: f.name }); } catch {} }
+      out.push({ hofs, group: d.replace(/_/g, ' '), name: md || mk || f.name.replace(/\.bus$/i, ''), file: f.name }); } catch {} }
   }));
   const seen = new Map(); for (const b of out) { const k = b.group + '|' + b.name; seen.set(k, (seen.get(k) ?? 0) + 1); }
   BUSES = out.map(b => ({ ...b, label: seen.get(b.group + '|' + b.name) > 1 ? `${b.name} (${b.file.replace(/\.bus$/i, '')})` : b.name })).sort((a, b) => a.group.localeCompare(b.group, 'de') || a.label.localeCompare(b.label, 'de', { numeric: true }));
   fillBus();
 }
+// Nur Busse, in deren Ordner die .hof der gewählten Map liegt (dieselbe Datei wie für die IBIS-Codes oder eine, die die KI-Gruppen der Map nennen)
+const hofKey = s => String(s ?? '').toLowerCase().replace(/\.hof$/, '').replace(/[^a-z0-9äöüß]/g, '');
+function fitBuses() {
+  if (demo || !map) return BUSES;
+  const want = new Set([map.hof?.file, ...(map.layers ?? []).flatMap(l => Object.values(l.ai ?? {}).map(g => g.hof))].map(hofKey).filter(Boolean));
+  return want.size ? BUSES.filter(b => b.hofs.some(h => want.has(h))) : [];
+}
 function fillBus() {
-  const v = duty().bus ?? '', G = new Map(); for (const b of BUSES) (G.get(b.group) ?? G.set(b.group, []).get(b.group)).push(b);
-  const val = b => b.label, has = BUSES.some(b => val(b) === v);
-  $('bus').innerHTML = `<option value="">${BUSES.length ? 'Bus wählen' : 'Keine Busse gefunden'}</option>` + (v && !has ? `<option>${esc(v)}</option>` : '') + [...G].map(([g, L]) => `<optgroup label="${esc(g)}">${L.map(b => `<option value="${esc(val(b))}">${esc(b.label)}</option>`).join('')}</optgroup>`).join('');
+  const v = duty().bus ?? '', G = new Map(), fit = fitBuses(); for (const b of fit) (G.get(b.group) ?? G.set(b.group, []).get(b.group)).push(b);
+  const val = b => b.label, has = fit.some(b => val(b) === v);
+  $('bus').innerHTML = `<option value="">${fit.length ? 'Bus wählen' : BUSES.length ? 'Kein Bus mit passender .hof' : 'Keine Busse gefunden'}</option>` + (v && !has ? `<option>${esc(v)}</option>` : '') + [...G].map(([g, L]) => `<optgroup label="${esc(g)}">${L.map(b => `<option value="${esc(val(b))}">${esc(b.label)}</option>`).join('')}</optgroup>`).join('');
   $('bus').value = v;
 updates();
 // Updates (nur im Programm): neue Version aus dem GitHub-Repository melden und auf Klick installieren

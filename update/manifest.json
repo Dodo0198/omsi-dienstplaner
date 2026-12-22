@@ -1,8 +1,8 @@
 {
- "version": "0.6.7",
+ "version": "0.6.8",
  "boot": 1,
  "minShell": 99,
- "notes": "Bus als Auswahlliste aus dem Ordner Vehicles; KI-Zuglinien (z. B. Z_KI Zuege Nord) werden ausgeblendet und nicht mehr als fehlend gemeldet.",
+ "notes": "Busauswahl zeigt nur Busse, in deren Ordner die passende .hof der Map liegt.",
  "app": [
   {
    "path": "main.js",
@@ -14,7 +14,7 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "01edbef429c03db69041920bd3c17dd9b2de02c38080751a008010e1297e178c"
+   "sha256": "48b53c45050eb19e0fe12fca817b941f239e000e727ff96c365002a148238c04"
   },
   {
    "path": "web/core.js",
