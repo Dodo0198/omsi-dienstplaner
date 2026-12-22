@@ -10,8 +10,11 @@ const REPO = 'Dodo0198/omsi-dienstplaner', FIXED = process.env.DIENSTPLANER_UPDA
 let RAW = FIXED || `https://raw.githubusercontent.com/${REPO}/main/update/`;
 const fresh = async () => { if (FIXED) return; try { const r = await net().fetch(`https://api.github.com/repos/${REPO}/commits/main`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.sha' } }); const sha = (await r.text()).trim(); if (r.ok && /^[0-9a-f]{40}$/.test(sha)) RAW = `https://raw.githubusercontent.com/${REPO}/${sha}/update/`; } catch {} };
 const B = global.dienstplaner ?? { boot: 0, updDir: path.join(app.getPath('userData'), 'app'), dir: __dirname, version: app.getVersion(),
-  newer: (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; } };
-const current = { version: B.version, dir: path.join(B.dir, 'web') };
+  newer: () => false };
+// Versionen haben bis zu vier Stellen (0.7.0.1). Der Vergleich steht hier, damit Updates ihn mitbringen.
+const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+const bundled = (() => { try { return require(path.join(B.dir, 'package.json')).release; } catch { return ''; } })();
+const current = { version: bundled || B.version, dir: path.join(B.dir, 'web') };
 const net = () => session.fromPartition('updates'); // eigene Sitzung, die Oberfläche selbst bleibt offline
 const get = async (url, type) => { const r = await net().fetch(url + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return type === 'json' ? r.json() : Buffer.from(await r.arrayBuffer()); };
 const SAFE = /^(?!.*\.\.)[\w-]+(\/[\w.-]+)*\.(html|js|css|json|woff2|txt)$/;
@@ -19,7 +22,7 @@ const needSetup = m => (m.boot ?? 99) > B.boot;
 ipcMain.handle('version', () => current.version);
 ipcMain.handle('updateCheck', async () => {
   await fresh(); const m = await get(RAW + 'manifest.json', 'json');
-  return { current: current.version, latest: m.version, notes: m.notes ?? '', available: B.newer(m.version, current.version), setup: needSetup(m) };
+  return { current: current.version, latest: m.version, notes: m.notes ?? '', available: newer(m.version, current.version), setup: needSetup(m) };
 });
 ipcMain.handle('updateInstall', async () => {
   await fresh(); const m = await get(RAW + 'manifest.json', 'json'); if (needSetup(m)) throw new Error('Für diese Version ist ein neues Setup nötig.');
@@ -36,7 +39,7 @@ ipcMain.handle('updateInstall', async () => {
 });
 
 // Gelesen werden nur Fahrplan- und Einstellungsdateien, geschrieben nur über den Speichern-Dialog.
-const READABLE = /\.(ttl|ttp|cfg|txt|vdf|hof|bus|clb)$/i;
+const READABLE = /\.(ttl|ttp|cfg|txt|vdf|hof|bus|cti)$/i;
 ipcMain.handle('exists', (e, p) => fs.access(p).then(() => true, () => false));
 ipcMain.handle('readdir', async (e, p) => (await fs.readdir(p, { withFileTypes: true })).map(x => ({ name: x.name, isFile: x.isFile(), isDirectory: x.isDirectory() })));
 ipcMain.handle('readFile', async (e, p, enc) => { if (!READABLE.test(p)) throw new Error('EPERM: Dateityp nicht erlaubt'); return fs.readFile(p, enc === 'utf8' ? 'utf8' : undefined); });

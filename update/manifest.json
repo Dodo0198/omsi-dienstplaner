@@ -1,12 +1,12 @@
 {
- "version": "0.6.9",
+ "version": "0.7.0",
  "boot": 1,
  "minShell": 99,
- "notes": "Busauswahl zeigt die Repaints der Busse statt der .bus-Dateien\nFahrer wird wieder automatisch eingetragen\nÄnderungen im Update-Fenster stehen als Liste untereinander",
+ "notes": "Busauswahl zeigt die Repaints aus den Repaint-Ordnern der Busse, sortiert nach Bus und Ordner (z. B. MB_C2_EN_BVG – rep_GN)\nEs werden nur Busse mit passender .hof der Map angezeigt\nBemerkung unter „IBIS-Codes der Linien“ im PDF entfernt\nVersionsnummern können jetzt vierstellig sein (kleine Updates z. B. 0.7.0.1)",
  "app": [
   {
    "path": "main.js",
-   "sha256": "03bfdabcb6675fd6916be936ce9663e6942a69c851c00a5923e9a4cf610276ac"
+   "sha256": "c671907601fd32f0a3d1a7e4c43399d14294e66426b49994892a363f7e51d339"
   },
   {
    "path": "preload.js",
@@ -14,7 +14,7 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "6da8f748036688eae7db2107f7fd39738093660164ecf2538565b444a2395c5e"
+   "sha256": "cb9b2823ab302fe8e282e9fff5132143c23ec37cc75e332fc42beb8b5ecfadb3"
   },
   {
    "path": "web/core.js",
@@ -62,7 +62,7 @@
   },
   {
    "path": "web/vorschau.js",
-   "sha256": "f94cb372758c28d8df590b674677af8080be1e7295d4df7ed3ba688e9ea3300a"
+   "sha256": "24bfd61f6759514c7d45be31d196ad43f57d49ea3f4ed25317a4ad6c80be5148"
   }
  ]
 }
