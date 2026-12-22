@@ -148,7 +148,7 @@ Core.parseHof = text => {
   return h;
 };
 // Haltestellen sind in der .hof oft abgekürzt: "Gis.-M.-W.-Weg" entspricht "Gisela-Müller-Wolff-Weg"
-const bits = new Map(), bitsOf = s => { let b = bits.get(s); if (!b) bits.set(s, b = place(s.replace(/^[A-Za-z]{1,4}_(?=\S)/, '').replace(/_\w+$/, '')).replaceAll('ß', 'ss').replaceAll('ä', 'ae').replaceAll('ö', 'oe').replaceAll('ü', 'ue').split(/[\s.\-\/,()]+/).filter(Boolean)); return b; };
+const bits = new Map(), bitsOf = s => { s = String(s ?? ''); let b = bits.get(s); if (!b) bits.set(s, b = place(s.replace(/^[A-Za-z]{1,4}_(?=\S)/, '').replace(/_\w+$/, '')).replaceAll('ß', 'ss').replaceAll('ä', 'ae').replaceAll('ö', 'oe').replaceAll('ü', 'ue').split(/[\s.\-\/,()]+/).filter(Boolean)); return b; };
 const alike = (a, b) => { const x = bitsOf(a), y = bitsOf(b); let i = 0, j = 0, n = 0; while (i < x.length && j < y.length) { if (x[i].startsWith(y[j]) || y[j].startsWith(x[i])) { n++; i++; j++; } else if (x.length - i > y.length - j) i++; else j++; } return n / Math.max(x.length, y.length, 1); };
 // Liefert Fahrt -> { line, route, dest } für die Eingabe im IBIS; fehlende Angaben sind ''
 Core.ibis = hof => {
@@ -157,8 +157,8 @@ Core.ibis = hof => {
   return l => {
     const key = l.trip + '|' + l.from + '|' + l.to; if (memo.has(key)) return memo.get(key);
     const dest = hof.terms[low(l.term)] ?? hof.alt?.[low(l.term)] ?? ''; let out = { line: '', route: '', dest };
-    if (!l.svc) {
-      const A = l.st.map(s => s.name); let best = null, top = 0, part = 0; // part: Anteil gleicher Haltestellen
+    if (!l.svc && l.st?.length) {
+      const A = l.st.map(s => s.name ?? ''); let best = null, top = 0, part = 0; // part: Anteil gleicher Haltestellen
       const look = L => { for (const r of L) {
         const B = r.stops; if (!B.length) continue;
         let prev = Array(B.length + 1).fill(0); // längste gemeinsame Haltestellenfolge
@@ -182,7 +182,7 @@ Core.ivuTours = (hof, legs, ibis) => {
   const U = hof?.ivu ?? {}, idx = new Map(), out = new Map(); if (!Object.keys(U).length) return out;
   for (const [nr, E] of Object.entries(U)) for (const e of E) if (e.suf !== 2) { const k = `${e.t}|${e.line}|${e.route}`; idx.has(k) ? idx.get(k).push(nr) : idx.set(k, [nr]); }
   const votes = new Map();
-  for (const l of legs) { if (l.svc) continue; const x = ibis(l); if (!x.line || !x.route) continue;
+  for (const l of legs) { if (l.svc) continue; let x; try { x = ibis(l); } catch { continue; } if (!x.line || !x.route) continue;
     const dep = +String(l.key).split('|').at(-1), t = Number.isFinite(dep) ? dep : l.s; // Abfahrt laut .ttl, wie in der IVU
     const hit = idx.get(`${((Math.round(t) % 1440) + 1440) % 1440}|${+x.line}|${+x.route}`); if (!hit) continue;
     const v = votes.get(l.tk) ?? { n: 0, c: new Map(), tour: String(l.tour) }; for (const nr of hit) v.c.set(nr, (v.c.get(nr) ?? 0) + 1); v.n++; votes.set(l.tk, v); }

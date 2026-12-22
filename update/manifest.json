@@ -1,8 +1,8 @@
 {
- "version": "0.6.0",
+ "version": "0.6.1",
  "boot": 1,
  "minShell": 99,
- "notes": "Ab jetzt kommen auch Änderungen am Programmgerüst als Update, ohne neues Setup.",
+ "notes": "Fehler beim Einlesen von Ahlheim 5 behoben.",
  "app": [
   {
    "path": "main.js",
@@ -18,7 +18,7 @@
   },
   {
    "path": "web/core.js",
-   "sha256": "efa35ffd65f163f9f994c4ebd5cfb207fbdc444609173c910432dafff2237d4e"
+   "sha256": "cfdc344685c63915a47c3e9d1c6017fc29601fdc84351aa47094d1d7c25fd537"
   },
   {
    "path": "web/index.html",
