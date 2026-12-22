@@ -1,8 +1,8 @@
 {
- "version": "0.6.2",
+ "version": "0.6.3",
  "boot": 1,
  "minShell": 99,
- "notes": "Update-Suche findet neue Versionen sofort (ohne 5 Minuten Wartezeit bei GitHub).",
+ "notes": "Bei fehlenden .ttp-Dateien zeigt der Dienstplaner jetzt, welche es sind.",
  "app": [
   {
    "path": "main.js",
@@ -14,15 +14,15 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "605fcb990cee89263e838c0561b3e3cccbd4e02a38b9d31044f79950f71e335b"
+   "sha256": "aa69c2e7282cd9963d1abd033ee25319b072083ccbaf9201368d684d39edd6f7"
   },
   {
    "path": "web/core.js",
-   "sha256": "cfdc344685c63915a47c3e9d1c6017fc29601fdc84351aa47094d1d7c25fd537"
+   "sha256": "4139f6a97ddacb2e10e6f9863b0ead34bd6a16f25ee73347749949b533c6ac5e"
   },
   {
    "path": "web/index.html",
-   "sha256": "44c72d0afc94eade8215f2d7bfe9477ffd2ce3e20da39514d5e83d663f99672f"
+   "sha256": "a27e68b37a5653d38d63096f6887c8b214129805e209f139978dd3e2319920a5"
   },
   {
    "path": "web/vendor/Barlow-LICENSE.txt",

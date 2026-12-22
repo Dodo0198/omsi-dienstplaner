@@ -286,11 +286,11 @@ const serviceOf = (tr, from, to) => {
 };
 Core.legs = (data, day, names = {}) => {
   const opOf = Core.operators(data, names);
-  const res = [], cache = new Map(); let missing = 0;
+  const res = [], cache = new Map(), lost = new Map(); let missing = 0;
   for (const l of Object.values(data.lines)) l.tours.forEach((t, ti) => {
     let prev = -1e9, add = 0, before = '', seq = 0; const runs = Core.runs(t.mask, day), op = opOf(t.ai), bus = Core.busType(t.ai, data.ai[low(t.ai)]);
     t.trips.forEach((x, i) => {
-      const tr = data.trips[low(x.trip)]; if (!tr) { missing++; before = ''; seq++; return; }
+      const tr = data.trips[low(x.trip)]; if (!tr) { missing++; const k = x.trip + '\u0000' + l.name; lost.set(k, (lost.get(k) ?? 0) + 1); before = ''; seq++; return; }
       if (x.dep + add < prev - 720) add += 1440;
       const base = x.dep + add; prev = base;
       const ck = low(x.trip) + '|' + x.prof; let tm = cache.get(ck); if (!tm) cache.set(ck, tm = Core.times(tr, x.prof, data.links));
@@ -303,7 +303,7 @@ Core.legs = (data, day, names = {}) => {
     });
   });
   res.sort((a, b) => a.s - b.s || a.line.localeCompare(b.line, 'de', { numeric: true }));
-  return { legs: res, missing };
+  return { legs: res, missing, lost: [...lost].map(([k, n]) => { const [trip, line] = k.split('\u0000'); return { trip, line, n }; }).sort((a, b) => b.n - a.n || a.trip.localeCompare(b.trip)) };
 };
 // Gleicher Ort auch bei anderem Steig: "ZOB (P1)", "ZOB [2]", "ZOB Steig 3", "ZOB Bstg. A".
 const place = s => low(s).replace(/\s*(?:\((?:(?:p|st\.?|steig|stg\.?|bstg\.?|bussteig|bucht|pos\.?)?\s*(?:\d{1,2}[a-z]?|[a-z])|ankunft|abfahrt|ausstieg|einstieg|an|ab|pause)\)|\[(?:\d{1,2}[a-z]?|[a-z])\]|,?\s(?:steig|stg\.?|bstg\.?|bussteig)\s*(?:\d{1,2}[a-z]?|[a-z]))$/, '');

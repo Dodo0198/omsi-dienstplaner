@@ -4,7 +4,7 @@ const D = window.omsiHost, C = Core, WD = ['Montag', 'Dienstag', 'Mittwoch', 'Do
 const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(x => String(x).padStart(2, '0')).join('-');
 const OPT = { pre: 5, post: 5, turn: 3, brk: 15, maxd: 270, wait: 90, dead: 0 };
 const VER = 4; // ältere gespeicherte Maps werden neu eingelesen
-let ivuOf = new Map(), ibis = () => ({}), map, demo = false, data, day, all = [], byKey = new Map(), missing = 0, many = false, shown = 120, view = 'c', undo = [], roots = {}, sug = null, net = null;
+let ivuOf = new Map(), ibis = () => ({}), map, demo = false, data, day, all = [], byKey = new Map(), missing = 0, lost = [], many = false, shown = 120, view = 'c', undo = [], roots = {}, sug = null, net = null;
 let S = { date: today, kind: '', ua: true, stops: false, opt: { ...OPT }, duties: [], cur: 0 };
 // Dienstbeginn: folgt der Systemzeit, bis man ihn selbst ändert
 let begSet = '';
@@ -43,7 +43,7 @@ function load() {
   day = C.day(map, S.date, S.kind); data = C.at(map, day.date); data.name = map.name;
   // Keine fahrbaren Linien: KI_..., AI_... und Ampelsteuerungen ausblenden
   for (const k in data.lines) if (/^(ki|ai)(?![a-zäöüß])|(^|[^a-zäöüß])ampel/i.test(data.lines[k].name)) delete data.lines[k];
-  const r = C.legs(data, day, S.ops); all = r.legs; missing = r.missing; many = new Set(all.map(l => l.op)).size > 1; makeNet(); opForm(); overview(); byKey = new Map(all.map(l => [l.key, l])); ivuOf = C.ivuTours(map.hof, all, ibis);
+  const r = C.legs(data, day, S.ops); all = r.legs; missing = r.missing; lost = r.lost ?? []; many = new Set(all.map(l => l.op)).size > 1; makeNet(); opForm(); overview(); byKey = new Map(all.map(l => [l.key, l])); ivuOf = C.ivuTours(map.hof, all, ibis);
   fillLines(); autoFrom();
 }
 function fillLines() {
@@ -104,7 +104,10 @@ const chip = l => `<span class="ln${l.svc ? ' sv' : ''}">${esc(l.route)}</span>`
 function render() { head(); list(); card(); save(); }
 function head() {
   const d = duty(), L = legsOf(d), r = C.check(L, lim());
-  $('src').textContent = demo ? 'Noch keine Map geladen. Wähle oben im gelben Feld deine Map aus. Findet der Dienstplaner OMSI 2 nicht selbst, gib den Ordner über das Zahnrad an. Deine OMSI-Dateien werden nur gelesen.' : `${map.note || `Map: ${map.name}.`} Am gewählten Tag fahren ${routes(pool()).length} Linien mit ${pool().filter(l => !l.svc).length} Fahrten. ${map.hof ? `IBIS-Codes aus „${map.hof.file}“.` : 'Keine passende .hof in den Busordnern gefunden, deshalb ohne IBIS-Codes.'}` + (missing ? ` Bei ${missing} Fahrten fehlt die .ttp-Datei.` : '');
+  $('src').textContent = demo ? 'Noch keine Map geladen. Wähle oben im gelben Feld deine Map aus. Findet der Dienstplaner OMSI 2 nicht selbst, gib den Ordner über das Zahnrad an. Deine OMSI-Dateien werden nur gelesen.' : `${map.note || `Map: ${map.name}.`} Am gewählten Tag fahren ${routes(pool()).length} Linien mit ${pool().filter(l => !l.svc).length} Fahrten. ${map.hof ? `IBIS-Codes aus „${map.hof.file}“.` : 'Keine passende .hof in den Busordnern gefunden, deshalb ohne IBIS-Codes.'}`;
+  $('miss').hidden = demo || !missing; if (missing) { $('misss').textContent = `Bei ${missing} Fahrten fehlt die .ttp-Datei. Welche?`;
+    $('missl').innerHTML = '<p>Diese Fahrten stehen in den Fahrplänen (.ttl), aber die passende .ttp-Datei wurde nicht gefunden. Sie fehlen im Dienstplaner. <button id="missc" style="min-height:26px;padding:1px 8px;font-size:13px">Liste kopieren</button></p><table><tr><th>Fahrt (.ttp)</th><th>Fahrplan (.ttl)</th><th>Anzahl</th></tr>' + lost.map(x => `<tr><td>${esc(x.trip)}.ttp</td><td>${esc(x.line)}</td><td>${x.n}</td></tr>`).join('') + '</table>';
+    $('missc').onclick = async () => { try { await navigator.clipboard.writeText(lost.map(x => `${x.trip}.ttp\t${x.line}\t${x.n}`).join('\n')); $('missc').textContent = 'Kopiert'; } catch { $('missc').textContent = 'Kopieren nicht möglich'; } }; }
   const f = L.length ? [['Dienstbeginn', C.clock(r.start)], ['Dienstende', C.clock(r.end)], ['Dienstlänge', C.span(r.len)], ['Fahrzeit', C.span(r.drive)], ...(r.dead ? [['Dienstfahrten', C.span(r.dead)]] : []), ['Pausen', C.span(r.pause)], ['Hinweise', r.bad]] : [['Dienst ' + d.nr, 'Noch leer']];
   $('facts').innerHTML = f.map(([a, b]) => `<div><span class="big">${esc(b)}</span>${esc(a)}</div>`).join('');
   const x = m => ((m - r.start) / r.len * 100).toFixed(3) + '%', deadBar = (s, m) => `<i class="d" title="Leerfahrt, ca. ${m} min" style="left:${x(s)};width:${(m / r.len * 100).toFixed(3)}%"></i>`;
