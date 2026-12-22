@@ -4,7 +4,7 @@ const fs = require('node:fs/promises'), path = require('node:path'), crypto = re
 
 // Updates: nur die Oberfläche (web/) wird nachgeladen, und zwar ausschließlich aus diesem GitHub-Repository.
 const REPO = 'Dodo0198/omsi-dienstplaner', RAW = process.env.DIENSTPLANER_UPDATE_URL || `https://raw.githubusercontent.com/${REPO}/main/update/`;
-const SHELL = 1; // Stand von main.js und preload.js; steigt nur, wenn ein neues Setup nötig ist
+const SHELL = 2; // Stand von main.js und preload.js; steigt nur, wenn ein neues Setup nötig ist
 const UPD = () => path.join(app.getPath('userData'), 'web');
 const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let current = { version: '', dir: '' };
@@ -55,7 +55,9 @@ ipcMain.handle('save', async (e, name, data) => {
 
 function open() {
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (d, cb) => cb({ cancel: true })); // das Programm arbeitet ohne Internet
-  const w = new BrowserWindow({ width: 1280, height: 900, minWidth: 420, minHeight: 500, autoHideMenuBar: true, backgroundColor: '#f7c600', webPreferences: { preload: path.join(__dirname, 'preload.js') } });
+  const w = new BrowserWindow({ width: 1360, height: 860, minWidth: 420, minHeight: 500, autoHideMenuBar: true, backgroundColor: '#f7c600', title: 'Dienstplaner für OMSI 2',
+    // Fensterknöpfe in der eigenen gelben Titelleiste
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#f7c600', symbolColor: '#17171a', height: 46 }, webPreferences: { preload: path.join(__dirname, 'preload.js') } });
   w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   w.webContents.on('will-navigate', e => e.preventDefault());
   w.loadFile(path.join(current.dir, 'index.html'));

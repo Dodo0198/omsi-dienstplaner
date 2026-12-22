@@ -20,22 +20,11 @@ label{display:block;font-size:14px;color:var(--mut)}label>input,label>select,lab
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.err{color:var(--red)}.mut{color:var(--mut)}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>
-header{background:var(--y);color:var(--k);padding:26px 0 22px}#maps{margin:16px 0 10px;align-items:end}#maps label{flex:1 1 260px;max-width:420px;color:var(--k)}#map{background:#fff;color:#17171a;border-color:var(--k);font-weight:600}
-header button{background:transparent;color:var(--k);border-color:var(--k)}header button.p{background:var(--k);color:#fff}header :focus-visible{outline-color:var(--k)}
-#src{margin:6px 0 0;max-width:70ch}#msg{margin:6px 0 0;font-weight:600}#upd{margin:10px 0 0;padding:8px 12px;background:#fff;border:2px solid #111;border-radius:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:70ch}#upd[hidden]{display:none}#updt{flex:1 1 30ch}
-.facts{display:flex;flex-wrap:wrap;gap:8px 34px;margin:22px 0 12px}.facts div{font-size:14px}.facts .big{display:block;font-size:30px;font-weight:700;line-height:1.1}
-#band{position:relative;height:64px;background:#0000001a;border-radius:4px;overflow:hidden}
-#band button{position:absolute;top:0;height:100%;min-height:0;padding:0 2px;background:var(--k);color:#fff;border:0;border-radius:2px;overflow:hidden;font-size:16px}
-#band button.bad{background:#b8132b}#band i{position:absolute;bottom:0;height:8px;background:#fff}#band i.d{height:100%;background:repeating-linear-gradient(135deg,#17171a 0 3px,transparent 3px 8px)}
-#ax{position:relative;height:22px;font-size:13px}#ax span{position:absolute;transform:translateX(-50%)}
-</style>
-<header><div class="w">
-<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:start"><div><h1>Dienstplaner für OMSI 2</h1><small id="verh" style="font-weight:600"></small></div><button id="cfg" aria-label="Einstellungen" title="Einstellungen" style="flex:none;width:46px;padding:9px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path stroke-width="3" d="M12 1.5v3.6M12 18.9v3.6M1.5 12h3.6M18.9 12h3.6M4.6 4.6l2.5 2.5M16.9 16.9l2.5 2.5M4.6 19.4l2.5-2.5M16.9 7.1l2.5-2.5"/></svg></button></div>
-<div class="row" id="maps"><label>Map<select id="map"></select></label><button id="open">OMSI-Ordner öffnen</button><button id="again" hidden>Neu einlesen</button></div>
-<p id="src"></p><p id="msg" role="status"></p><div id="upd" role="status" hidden><span id="updt"></span><button class="p" id="updgo">Jetzt aktualisieren</button></div>
-<div class="facts" id="facts"></div><div id="band" aria-label="Zeitband des Dienstes"></div><div id="ax"></div>
-</div></header>
+<div class="tb" id="tb"><span class="name">Dienstplaner<small>für OMSI 2</small> <small id="verh"></small></span>
+<div id="maps"><select id="map" aria-label="Map"></select><button id="open">OMSI-Ordner öffnen</button><button id="again" hidden>Neu einlesen</button></div>
+<span class="sp"></span><button id="cfg" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path stroke-width="3" d="M12 1.5v3.6M12 18.9v3.6M1.5 12h3.6M18.9 12h3.6M4.6 4.6l2.5 2.5M16.9 16.9l2.5 2.5M4.6 19.4l2.5-2.5M16.9 7.1l2.5-2.5"/></svg></button></div>
+<header><div class="top"><div class="facts" id="facts"></div><div class="notes"><p id="src"></p><p id="msg" role="status"></p><div id="upd" role="status" hidden><span id="updt"></span><button class="p" id="updgo">Jetzt aktualisieren</button></div></div></div>
+<div id="band" aria-label="Zeitband des Dienstes"></div><div id="ax"></div></header>
 <style>dialog{width:min(620px,calc(100vw - 32px));border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#000a}dialog .row{margin-top:14px}dialog button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}</style>
 <dialog id="dlg" aria-labelledby="dlgt"><h2 id="dlgt">Einstellungen</h2>
 <label style="margin-top:14px">OMSI-2-Pfad<input id="path" spellcheck="false" autocomplete="off" placeholder="C:\Program Files (x86)\Steam\steamapps\common\OMSI 2"></label>
@@ -44,62 +33,83 @@ header button{background:transparent;color:var(--k);border-color:var(--k)}header
 <h2 style="margin-top:26px;font-size:20px">IBIS-Codes</h2><p id="hofn" style="margin:8px 0 0"></p><p class="mut" style="margin:6px 0 0">Die .hof-Datei liegt in den Busordnern unter OMSI 2\Vehicles. Normalerweise findet das Programm sie selbst.</p>
 <div class="row"><button id="hofpick">Andere .hof-Datei wählen</button></div><p class="mut" id="ver"></p></dialog>
 <style>
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}main.w{padding-block:30px 50px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#list{max-height:460px}}
-.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-.seg{display:flex;border-bottom:2px solid var(--ink);margin-top:6px}.seg button{flex:1;border:0;border-radius:4px 4px 0 0;background:none;padding:8px 4px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#list{max-height:680px;overflow-y:auto}
-.t{display:grid;grid-template-columns:98px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.t b{font-weight:600}.t small{display:block;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+/* Programmfenster: Titelleiste, gelber Kopf, zwei Bereiche – nichts scrollt als Ganzes */
+html,body{height:100%}body{display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}
+button,input,select,textarea{min-height:38px;padding:6px 10px}label>input,label>select,label>textarea{font-size:15px}label{font-size:13px}
+.tb{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px 0 16px;background:var(--y);color:var(--k);-webkit-app-region:drag;user-select:none;padding-right:12px}
+.frame .tb{padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,calc(100vw - 150px)) + 8px)}
+.tb button,.tb select,.tb #upd{-webkit-app-region:no-drag}
+.tb .name{font:700 21px/1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}.tb .name small{font-weight:600;font-size:13px;margin-left:6px;opacity:.75}
+#maps{display:flex;gap:8px;align-items:center;margin:0 0 0 14px;flex:0 1 auto}#map{width:240px;min-height:32px;padding:3px 8px;background:#fff;color:#17171a;border:1px solid var(--k);font-weight:600}
+.tb button{min-height:32px;padding:3px 10px;background:transparent;color:var(--k);border:1px solid var(--k);font-size:15px}.tb .sp{flex:1}
+#cfg{width:36px;padding:4px 6px}
+header{background:var(--y);color:var(--k);padding:0 16px 10px}
+header .top{display:flex;gap:6px 30px;align-items:end;flex-wrap:wrap}
+.facts{display:flex;flex-wrap:wrap;gap:4px 26px;margin:2px 0 6px}.facts div{font-size:13px}.facts .big{display:block;font-size:24px;font-weight:700;line-height:1.1}
+#src,#msg{margin:0;font-size:14px;max-width:none}#msg{font-weight:600}.notes{flex:1 1 300px;padding-bottom:8px}
+#upd{margin:4px 0 0;padding:4px 10px;background:#fff;border:2px solid #111;border-radius:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}#upd[hidden]{display:none}#updt{flex:1 1 30ch;font-size:14px}#upd button{min-height:32px;padding:3px 10px}
+#band{position:relative;height:40px;background:#0000001a;border-radius:4px;overflow:hidden}
+#band button{position:absolute;top:0;height:100%;min-height:0;padding:0 2px;background:var(--k);color:#fff;border:0;border-radius:2px;overflow:hidden;font-size:14px}
+#band button.bad{background:#b8132b}#band i{position:absolute;bottom:0;height:6px;background:#fff}#band i.d{height:100%;background:repeating-linear-gradient(135deg,#17171a 0 3px,transparent 3px 8px)}
+#ax{position:relative;height:16px;font-size:12px}#ax span{position:absolute;transform:translateX(-50%)}
+header button{background:transparent;color:var(--k);border-color:var(--k)}header :focus-visible,.tb :focus-visible{outline-color:var(--k)}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:0}
+.pane{display:flex;flex-direction:column;min-height:0;padding:12px 16px 12px}.pane+.pane{border-left:1px solid var(--line)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink);flex:none}.tabs button{border:0;border-radius:4px 4px 0 0;background:none;padding:6px 14px;font-size:17px}.tabs [aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab{flex:1;min-height:0;overflow-y:auto;padding-top:10px}.tab[hidden]{display:none}
+#tF{display:flex;flex-direction:column;overflow:hidden}#tF #list{flex:1;min-height:0;overflow-y:auto;max-height:none}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:0 0 8px}
+.chk{display:flex;align-items:center;gap:8px;min-height:34px;font-size:15px;color:var(--ink)}.chk input{width:18px;min-height:18px;margin:0}
+.seg{display:flex;border-bottom:2px solid var(--ink);margin-top:4px;flex:none}.seg button{flex:1;border:0;border-radius:4px 4px 0 0;background:none;padding:4px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.t{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.t b{font-weight:600}.t small{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
 .ln{display:inline-block;background:var(--y);color:var(--k);font-weight:700;padding:0 7px;border-radius:3px;margin-right:6px}.ln.sv{background:var(--soft);color:var(--ink);border:1px solid var(--mut)}
-.tour{padding:16px 0 4px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.empty{padding:22px 0;color:var(--mut)}
+.tour{padding:12px 0 4px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.empty{padding:18px 0;color:var(--mut)}
+.dh{display:flex;gap:8px;align-items:center;flex:none}.dh button,.tb button,.ft button{white-space:nowrap}.dh h2{font-size:22px;margin-right:auto}.dh select{width:auto;max-width:260px}
+#card{border:2px solid var(--ink);border-radius:4px;margin-top:10px;flex:1;min-height:0;display:flex;flex-direction:column}
+#card .h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 12px;background:var(--soft);border-bottom:2px solid var(--ink);flex:none}
+#legs{padding:0 12px;flex:1;min-height:0;overflow-y:auto}#legs .gap{padding:6px 0 6px 102px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line)}#legs .brk{background:var(--soft);color:var(--ink);font-weight:600}#legs .err{color:var(--red);font-weight:600}
+#card .nt{padding:8px 12px;flex:none;border-top:1px solid var(--line)}#note{min-height:38px;height:38px;resize:vertical}
+.ft{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;flex:none}#out{margin:0;font-size:14px}
+.ib{display:inline-flex;flex-wrap:wrap;gap:0 12px;margin-top:4px;padding:2px 9px;border-radius:3px;background:var(--ink);color:var(--bg);font-size:14px}.ib b{font-size:16px}
+summary{cursor:pointer;font-size:14px;color:var(--teal);min-height:26px}.st{margin:0 0 6px;padding:0;list-style:none;font-size:13px}.st li{display:grid;grid-template-columns:52px 1fr}
+.op{border-top:1px solid var(--line);padding-top:10px}.op .mut{font-size:14px}
+#tR h3{margin:6px 0 8px;font:700 19px "Barlow Semi Condensed",sans-serif}
+#ovl{margin-top:10px}
+.o{display:grid;grid-template-columns:80px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.6fr) 70px;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.o.hd{font-weight:600;font-size:13px;position:sticky;top:0;background:var(--bg)}.o>*{overflow-wrap:anywhere}
+/* schmale oder niedrige Fenster (z. B. Handy-Vorschau): normal scrollen */
+@media (max-width:900px),(max-height:600px){body{display:block;overflow:auto;height:auto}main{grid-template-columns:minmax(0,1fr)}.pane+.pane{border-left:0;border-top:2px solid var(--ink)}.tab,#legs,#tF #list{max-height:none;overflow:visible}#tF{overflow:visible}#card{flex:none}.tb{height:auto;flex-wrap:wrap;padding-block:8px}#map{width:180px}#maps{flex-wrap:wrap;margin-left:0}}
 </style>
-<main class="w"><section>
-<h2>Dienst vorschlagen lassen</h2>
-<div class="f"><label>Dienstbeginn ab<input type="time" id="aBeg"></label><label>Dienstlänge etwa<select id="aLen"></select></label>
+<main>
+<section class="pane"><div class="tabs" role="tablist" id="tabs"><button role="tab" data-tab="tV">Vorschlagen</button><button role="tab" data-tab="tF">Fahrten</button><button role="tab" data-tab="tO">Übersicht</button><button role="tab" data-tab="tR">Regeln</button></div>
+<div class="tab" id="tV" role="tabpanel"><div class="f"><label>Dienstbeginn ab<input type="time" id="aBeg"></label><label>Dienstlänge etwa<select id="aLen"></select></label>
 <label>Nur diese Linie<select id="aLine"></select></label><label>Diese Linie soll vorkommen<select id="aMust"></select></label><label>Start an<select id="aFrom"></select></label>
 <label>Verkehrsunternehmen<select id="aOp"></select></label>
 <label>Bus<select id="aBus"><option value="">Beides, nie gemischt</option><option value="s">Nur Solobus</option><option value="g">Nur Gelenkbus</option></select></label>
 <label>Dienst- und Leerfahrten<select id="dead"><option value="0">Keine</option><option value="10">Erlaubt, je bis 10 min</option><option value="20">Erlaubt, je bis 20 min</option><option value="30">Erlaubt, je bis 30 min</option></select></label></div>
-<div class="row" style="gap:0 18px"><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="aPause" style="width:20px;min-height:20px;margin:0">Pause einplanen</label><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="aHome" style="width:20px;min-height:20px;margin:0">Am Startort enden</label><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="aStay" style="width:20px;min-height:20px;margin:0">Möglichst auf einem Umlauf bleiben</label></div>
-<button class="p" id="aGo">Dienst vorschlagen</button><p id="aMsg" role="status"></p>
-<h2 style="margin-top:30px">Fahrten</h2>
-<div class="f"><label>Datum<input type="date" id="date"></label><label>Tagesart<select id="kind"><option value="">Automatisch</option><option value="s">Schultag</option><option value="f">Ferientag</option><option value="h">Feiertag</option></select></label>
+<div class="row" style="gap:0 18px;margin-bottom:8px"><label class="chk"><input type="checkbox" id="aPause">Pause einplanen</label><label class="chk"><input type="checkbox" id="aHome">Am Startort enden</label><label class="chk"><input type="checkbox" id="aStay">Möglichst auf einem Umlauf bleiben</label></div>
+<button class="p" id="aGo">Dienst vorschlagen</button><p id="aMsg" role="status"></p></div>
+<div class="tab" id="tF" role="tabpanel" hidden><div class="f"><label>Datum<input type="date" id="date"></label><label>Tagesart<select id="kind"><option value="">Automatisch</option><option value="s">Schultag</option><option value="f">Ferientag</option><option value="h">Feiertag</option></select></label>
 <label>Linie<select id="line"></select></label><label>Ab Uhrzeit<input type="time" id="from"></label>
 <label style="grid-column:1/-1">Suche nach Haltestelle, Ziel oder Umlauf<input type="search" id="q"></label></div>
-<p id="day" class="mut" style="margin:0 0 4px"></p>
-<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="ua" style="width:20px;min-height:20px;margin:0">Nur Linien, die für Spieler freigegeben sind</label>
+<p id="day" class="mut" style="margin:0;font-size:14px"></p>
+<label class="chk"><input type="checkbox" id="ua">Nur Linien, die für Spieler freigegeben sind</label>
 <div class="seg" id="seg"><button data-v="c">Anschlüsse</button><button data-v="a">Alle Fahrten</button><button data-v="t">Umläufe</button></div>
-<div id="list"></div></section>
-<style>
-#card{border:2px solid var(--ink);border-radius:4px;margin-top:14px}
-#card .h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;background:var(--soft);border-bottom:2px solid var(--ink)}
-#legs{padding:0 14px}#legs .gap{padding:7px 0 7px 108px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line)}#legs .brk{background:var(--soft);color:var(--ink);font-weight:600}#legs .err{color:var(--red);font-weight:600}
-.ib{display:inline-flex;flex-wrap:wrap;gap:0 12px;margin-top:4px;padding:2px 9px;border-radius:3px;background:var(--ink);color:var(--bg);font-size:15px}.ib b{font-size:17px}
-summary{cursor:pointer;font-size:14px;color:var(--teal);min-height:28px}.st{margin:0 0 6px;padding:0;list-style:none;font-size:14px}.st li{display:grid;grid-template-columns:52px 1fr}
-.op{border-top:1px solid var(--line);padding-top:10px}.op .mut{font-size:14px}
-#set{margin-top:22px}#set summary{font-size:16px;min-height:44px}
-</style>
-<section><div class="row" style="justify-content:space-between"><h2>Dienst</h2><div class="row"><button id="undo">Rückgängig</button><button id="new">Neuer Dienst</button></div></div>
-<div class="row" style="margin-top:12px"><label style="flex:1">Gespeicherte Dienste<select id="duty"></select></label><button id="del">Löschen</button></div>
-<div id="card"><div class="h"><label>Dienstnummer<input id="nr"></label><label>Fahrer<input id="drv"></label><label>Bus<input id="bus"></label></div>
-<div id="legs"></div>
-<div style="padding:14px"><label>Notiz<textarea id="note" rows="2"></textarea></label></div></div>
-<div class="row" style="margin-top:14px"><button class="p" id="pdf">Als PDF speichern</button><button id="copy">Als Text kopieren</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="stops" style="width:20px;min-height:20px;margin:0">mit allen Haltestellen</label></div>
-<p id="out" role="status"></p>
-<details id="set"><summary>Zeiten und Grenzwerte</summary><div class="f">
+<div id="list"></div></div>
+<div class="tab" id="tO" role="tabpanel" hidden><div class="row" style="justify-content:space-between;align-items:center"><p class="mut" id="ovn" style="margin:0;flex:1 1 300px;font-size:14px"></p><button id="ovc">Übersicht kopieren</button></div><div id="ovl"></div></div>
+<div class="tab" id="tR" role="tabpanel" hidden><h3>Zeiten und Grenzwerte</h3><div class="f">
 <label>Vorbereitung (min)<input type="number" min="0" id="pre"></label><label>Abschluss (min)<input type="number" min="0" id="post"></label>
 <label>Wendezeit mindestens (min)<input type="number" min="0" id="turn"></label><label>Gilt als Pause ab (min)<input type="number" min="1" id="brk"></label>
-<label>Fahrzeit ohne Pause höchstens (min)<input type="number" min="1" id="maxd"></label><label>Anschluss suchen bis (min)<input type="number" min="1" id="wait"></label></div></details>
-<details id="opd"><summary style="font-size:16px;min-height:44px">Verkehrsunternehmen zuordnen</summary><p class="mut">Das Unternehmen wird aus dem Namen der KI-Fahrzeuggruppe jedes Umlaufs abgeleitet. Busgattungen wie Xbus oder Gelenkbus zählen nicht als Unternehmen. Gib zwei Unternehmen denselben Namen, um sie zusammenzulegen. Ein leeres Feld stellt die Erkennung wieder her.</p><div id="opl" style="display:grid;gap:10px"></div></details>
+<label>Fahrzeit ohne Pause höchstens (min)<input type="number" min="1" id="maxd"></label><label>Anschluss suchen bis (min)<input type="number" min="1" id="wait"></label></div><h3 style="margin-top:18px">Verkehrsunternehmen zuordnen</h3><p class="mut">Das Unternehmen wird aus dem Namen der KI-Fahrzeuggruppe jedes Umlaufs abgeleitet. Busgattungen wie Xbus oder Gelenkbus zählen nicht als Unternehmen. Gib zwei Unternehmen denselben Namen, um sie zusammenzulegen. Ein leeres Feld stellt die Erkennung wieder her.</p><div id="opl" style="display:grid;gap:10px"></div></div>
+</section>
+<section class="pane" id="dp"><div class="dh"><h2>Dienst</h2><button id="undo">Rückgängig</button><button id="new">Neuer Dienst</button></div><div class="dh" style="margin-top:8px"><select id="duty" aria-label="Gespeicherte Dienste" style="flex:1;max-width:none"></select><button id="del">Löschen</button></div>
+<div id="card"><div class="h"><label>Dienstnummer<input id="nr"></label><label>Fahrer<input id="drv"></label><label>Bus<input id="bus"></label></div>
+<div id="legs"></div>
+<div class="nt"><label>Notiz<textarea id="note" rows="2"></textarea></label></div></div>
+<div class="ft"><button class="p" id="pdf">Als PDF speichern</button><button id="copy">Als Text kopieren</button><label class="chk"><input type="checkbox" id="stops">mit allen Haltestellen</label></div>
+<p id="out" role="status"></p>
 </section></main>
-<style>
-#ov{border-top:2px solid var(--ink);padding-block:26px 60px}#ovl{margin-top:14px;max-height:640px;overflow-y:auto}
-.o{display:grid;grid-template-columns:90px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.6fr) 90px;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.o.hd{font-weight:600;font-size:14px}.o>*{overflow-wrap:anywhere}
-@media(max-width:600px){.o{grid-template-columns:60px minmax(0,1fr)}.o>*{grid-column:2}.o>:first-child{grid-column:1;grid-row:1/5}.o.hd{display:none}}
-</style>
-<section class="w" id="ov"><div class="row" style="justify-content:space-between"><h2>Linien, Unternehmen und Busse</h2><button id="ovc">Übersicht kopieren</button></div>
-<p class="mut" id="ovn" style="margin:8px 0 0"></p><div id="ovl"></div></section>
+<section id="ov" hidden></section>
 <script src="vendor/jspdf.umd.min.js"></script><script src="vorschau.js"></script><script src="core.js"></script><script src="app.js"></script>
 </body></html>

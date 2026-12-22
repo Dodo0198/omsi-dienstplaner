@@ -1,11 +1,11 @@
 {
- "version": "0.4.1",
- "minShell": 1,
- "notes": "Versionsnummer steht jetzt unter dem Titel.",
+ "version": "0.5.0",
+ "minShell": 2,
+ "notes": "Neues Layout ohne Scrollen, Fensterknöpfe in der gelben Titelleiste.",
  "files": [
   {
    "path": "app.js",
-   "sha256": "736cb6683d7be33d1c19d591df0a7ee4fdf7fe19075069d9a5c49da3e8eeb85b"
+   "sha256": "f9472ecfb31466c15f97688e55ef9092ecf355794e78a046c24d9ea48aa6c894"
   },
   {
    "path": "core.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "c13e20ae4103515e982cd257cb8ae22a12cebca77df3a36791969b67c44ddcdc"
+   "sha256": "5742f4bd2778d52f79463d5ed408930a4d9cb1dc9bc7711c3dfb5fd03fdf03ea"
   },
   {
    "path": "vendor/Barlow-LICENSE.txt",

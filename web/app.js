@@ -190,6 +190,11 @@ $('list').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'more') { shown += 120; list(); } else if (b.dataset.add) addKeys([b.dataset.add]); else if (b.dataset.tour) addKeys(filtered().filter(l => l.tk === b.dataset.tour).map(l => l.key)); };
 $('legs').onclick = e => { if (e.target.closest('[data-back]')) { mark(); fresh(); duty().back = false; render(); return; } const k = e.target.closest('button')?.dataset.rm; if (k) { mark(); fresh(); duty().auto = false; duty().legs = duty().legs.filter(x => x !== k); render(); } };
 $('band').onclick = e => { const i = e.target.closest('button')?.dataset.i; if (i) $('leg' + i).scrollIntoView({ block: 'center' }); };
+// Reiter links: Vorschlagen, Fahrten, Übersicht, Regeln
+const tab = id => { for (const b of document.querySelectorAll('#tabs button')) { const on = b.dataset.tab === id; b.setAttribute('aria-selected', on); $(b.dataset.tab).hidden = !on; } try { localStorage.setItem('omsi-dienst-tab', id); } catch {} };
+$('tabs').onclick = e => { const id = e.target.closest('button')?.dataset.tab; if (id) tab(id); };
+tab((t => ['tV', 'tF', 'tO', 'tR'].includes(t) ? t : 'tV')((() => { try { return localStorage.getItem('omsi-dienst-tab'); } catch {} })()));
+if (D.frame) document.documentElement.classList.add('frame');
 $('seg').onclick = e => { const v = e.target.dataset.v; if (v) { view = v; shown = 120; list(); $('list').scrollTop = 0; } };
 for (const id of ['line', 'from', 'q']) $(id).addEventListener('input', () => { shown = 120; list(); });
 $('date').onchange = () => { if (!$('date').value) return; S.date = duty().date = $('date').value; load(); render(); };
