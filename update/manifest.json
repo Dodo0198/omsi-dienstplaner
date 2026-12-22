@@ -1,8 +1,8 @@
 {
- "version": "0.7.0.3",
+ "version": "0.7.0.4",
  "boot": 1,
  "minShell": 99,
- "notes": "Hinweise zur Map und zum OMSI-Ordner stehen jetzt klein oben rechts neben „Neu einlesen“",
+ "notes": "Dienstübersicht mit Zeitband steht jetzt unter „Dienst vorschlagen“",
  "app": [
   {
    "path": "main.js",
@@ -22,7 +22,7 @@
   },
   {
    "path": "web/index.html",
-   "sha256": "e0bc441148c86778b8e9425f593e9b542f32348a8264e686ee2d211679f99ba1"
+   "sha256": "87d33a82fcf3992b2b0a19415e8eecf36750050e2d88179ec8d65bf25f82f51d"
   },
   {
    "path": "web/vendor/Barlow-LICENSE.txt",
