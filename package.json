@@ -43,5 +43,5 @@
       "artifactName": "Dienstplaner-Setup-${version}.exe"
     }
   },
-  "release": "0.7.0.1"
+  "release": "0.7.0.2"
 }

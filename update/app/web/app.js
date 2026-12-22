@@ -276,6 +276,32 @@ async function listFrom(hit) {
   roots = Object.fromEntries(maps.filter((x, i) => has[i]).map(x => [x.name, () => deskFiles(`${hit}/maps/${x.name}`)]));
   mapList(); $('msg').textContent = `${D.preview ? 'Ordner geöffnet.' : `OMSI 2 gefunden: ${winPath(hit)}.`} ${Object.keys(roots).length} Maps stehen zur Auswahl.`;
 }
+updates();
+// Updates (nur im Programm): neue Version aus dem GitHub-Repository melden und auf Klick installieren
+async function updates() {
+  if (!D.updateCheck) return;
+  $('updset').hidden = false;
+  try { $('ver').textContent = $('verh').textContent = 'Version ' + await D.version(); } catch {}
+  const mode = () => { try { return localStorage.getItem('omsi-dienst-update') || 'ask'; } catch { return 'ask'; } };
+  const setMode = m => { try { localStorage.setItem('omsi-dienst-update', m); } catch {} for (const r of document.querySelectorAll('[name=updm]')) r.checked = r.value === m; };
+  setMode(mode());
+  for (const r of document.querySelectorAll('[name=updm]')) r.onchange = () => setMode(r.value);
+  const clean = e => String(e?.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  const install = async u => { $('updh').textContent = 'Update wird installiert'; $('updt').textContent = `Version ${u.latest} wird geladen. Der Dienstplaner startet danach neu.`; $('updgo').disabled = true; $('updlater').hidden = true; $('updal').hidden = true; if (!$('updd').open) $('updd').showModal();
+    try { await D.updateInstall(); } catch (e) { $('updh').textContent = 'Update fehlgeschlagen'; $('updt').textContent = clean(e) + ' Die bisherige Version bleibt.'; $('updgo').disabled = false; $('updlater').hidden = false; } };
+  const show = u => {
+    $('updh').textContent = `Version ${u.latest} ist da`; const pts = String(u.notes ?? '').split(/\n|;\s*/).map(x => x.trim().replace(/^[-•]\s*/, '').replace(/\.$/, '')).filter(Boolean); $('updn').innerHTML = pts.length ? 'Neu:<ul style="margin:4px 0 0;padding-left:20px;font-size:15px">' + pts.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
+    $('updt').textContent = u.setup ? `Du hast ${u.current}. Diese Version braucht ein neues Setup: Lade den aktuellen Stand von GitHub, baue ihn mit „npm run setup“ und installiere ihn.` : `Du hast ${u.current}. Das Update dauert nur ein paar Sekunden.`;
+    $('updgo').hidden = u.setup; $('updweb').hidden = !u.setup; $('updal').hidden = u.setup; $('updauto').checked = mode() === 'auto'; $('updgo').disabled = false; $('updlater').hidden = false;
+    $('updgo').onclick = () => { if ($('updauto').checked) setMode('auto'); install(u); };
+    $('updd').showModal();
+  };
+  $('updlater').onclick = $('updx').onclick = () => $('updd').close();
+  $('updnow').onclick = async () => { $('updm').textContent = 'Suche …'; try { const u = await D.updateCheck(); $('updm').textContent = u.available ? '' : `Du hast die neueste Version (${u.current}).`; if (u.available) { $('dlg').close(); show(u); } } catch (e) { $('updm').textContent = 'Keine Verbindung zu GitHub. ' + clean(e); } };
+  let u; try { u = await D.updateCheck(); } catch { return; } // ohne Internet einfach weiter
+  if (!u?.available) return;
+  if (mode() === 'auto' && !u.setup) install(u); else show(u);
+}
 async function findOmsi(fresh) {
   const ok = async p => { try { return await D.fs.exists(p + '/maps'); } catch { return false; } };
   $('msg').textContent = 'Suche OMSI 2 auf diesem PC.';

@@ -1,8 +1,8 @@
 {
- "version": "0.7.0.1",
+ "version": "0.7.0.2",
  "boot": 1,
  "minShell": 99,
- "notes": "Buskachel entfernt",
+ "notes": "Versionsnummer und Update-Suche in den Einstellungen sind wieder da",
  "app": [
   {
    "path": "main.js",
@@ -14,7 +14,7 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "ba659608dd47e01929dd8ffec2046b9ed828ec9ae6bf681c28d7752e61e7b4a5"
+   "sha256": "7135d07e2dd1a6840a5533274f10f6b9d1c23fd4b84cebb468ff9c0335490046"
   },
   {
    "path": "web/core.js",
