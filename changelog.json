@@ -1,0 +1,163 @@
+[
+ {
+  "version": "0.7.0.8",
+  "notes": [
+   "Wird eine Version übersprungen, zeigt das Update-Fenster die Änderungen aller verpassten Versionen"
+  ]
+ },
+ {
+  "version": "0.7.0.7",
+  "notes": [
+   "Programm nutzt wieder die ganze Fensterhöhe",
+   "Kasten mit der Dienstübersicht hat runde Ecken"
+  ]
+ },
+ {
+  "version": "0.7.0.6",
+  "notes": [
+   "Hinweistext oben rechts steht mittig zu den Buttons"
+  ]
+ },
+ {
+  "version": "0.7.0.5",
+  "notes": [
+   "Dienstübersicht erscheint im Tab Fahrten unter der Anschlussliste",
+   "„nie gemischt“ in den Auswahllisten entfernt"
+  ]
+ },
+ {
+  "version": "0.7.0.4",
+  "notes": [
+   "Dienstübersicht mit Zeitband steht jetzt unter „Dienst vorschlagen“"
+  ]
+ },
+ {
+  "version": "0.7.0.3",
+  "notes": [
+   "Hinweise zur Map und zum OMSI-Ordner stehen jetzt klein oben rechts neben „Neu einlesen“"
+  ]
+ },
+ {
+  "version": "0.7.0.2",
+  "notes": [
+   "Versionsnummer und Update-Suche in den Einstellungen sind wieder da"
+  ]
+ },
+ {
+  "version": "0.7.0.1",
+  "notes": [
+   "Buskachel entfernt"
+  ]
+ },
+ {
+  "version": "0.7.0",
+  "notes": [
+   "Busauswahl zeigt die Repaints aus den Repaint-Ordnern der Busse, sortiert nach Bus und Ordner (z. B. MB_C2_EN_BVG – rep_GN)",
+   "Es werden nur Busse mit passender .hof der Map angezeigt",
+   "Bemerkung unter „IBIS-Codes der Linien“ im PDF entfernt",
+   "Versionsnummern können jetzt vierstellig sein (kleine Updates z. B. 0.7.0.1)"
+  ]
+ },
+ {
+  "version": "0.6.9",
+  "notes": [
+   "Busauswahl zeigt die Repaints der Busse statt der .bus-Dateien",
+   "Fahrer wird wieder automatisch eingetragen",
+   "Änderungen im Update-Fenster stehen als Liste untereinander"
+  ]
+ },
+ {
+  "version": "0.6.8",
+  "notes": [
+   "Busauswahl zeigt nur Busse, in deren Ordner die passende .hof der Map liegt"
+  ]
+ },
+ {
+  "version": "0.6.7",
+  "notes": [
+   "Bus als Auswahlliste aus dem Ordner Vehicles",
+   "KI-Zuglinien (z. B. Z_KI Zuege Nord) werden ausgeblendet und nicht mehr als fehlend gemeldet"
+  ]
+ },
+ {
+  "version": "0.6.6",
+  "notes": [
+   "Bus wird aus der ailists.cfg vorgeschlagen (Wagennummer und Lackierung)",
+   "Straßenbahn-Gruppen zählen nicht mehr als Unternehmen",
+   "bekannte Maps zeigen ihr Verkehrsunternehmen"
+  ]
+ },
+ {
+  "version": "0.6.5",
+  "notes": [
+   "Bestehende Dienste mit kurzer Nummer (z. B. 1) bekommen einmalig eine sechsstellige Nummer"
+  ]
+ },
+ {
+  "version": "0.6.4",
+  "notes": [
+   "Neue Dienste bekommen eine zufällige sechsstellige Nummer",
+   "dein Name wird einmal abgefragt und als Fahrer eingetragen"
+  ]
+ },
+ {
+  "version": "0.6.3",
+  "notes": [
+   "Bei fehlenden .ttp-Dateien zeigt der Dienstplaner jetzt, welche es sind"
+  ]
+ },
+ {
+  "version": "0.6.2",
+  "notes": [
+   "Update-Suche findet neue Versionen sofort (ohne 5 Minuten Wartezeit bei GitHub)"
+  ]
+ },
+ {
+  "version": "0.6.1",
+  "notes": [
+   "Fehler beim Einlesen von Ahlheim 5 behoben"
+  ]
+ },
+ {
+  "version": "0.6.0",
+  "notes": [
+   "Ab jetzt kommen auch Änderungen am Programmgerüst als Update, ohne neues Setup"
+  ]
+ },
+ {
+  "version": "0.5.3",
+  "notes": [
+   "Update-Fenster beim Start, im Zahnrad wählbar: nachfragen oder automatisch installieren"
+  ]
+ },
+ {
+  "version": "0.5.2",
+  "notes": [
+   "Reiter Übersicht entfernt, Vorbereitung 5 min und Pause ab 15 min als Standard"
+  ]
+ },
+ {
+  "version": "0.5.1",
+  "notes": [
+   "Neues Layout ohne Scrollen, Fensterknöpfe in der gelben Titelleiste, Einstellungen mit Kreuz oben rechts"
+  ]
+ },
+ {
+  "version": "0.5.0",
+  "notes": [
+   "Neues Layout ohne Scrollen, Fensterknöpfe in der gelben Titelleiste"
+  ]
+ },
+ {
+  "version": "0.4.1",
+  "notes": [
+   "Versionsnummer steht jetzt unter dem Titel"
+  ]
+ },
+ {
+  "version": "0.4.0",
+  "notes": [
+   "Neu: automatische Updates, IVU-Umlaufnummern im PDF, Musterstadt entfernt"
+  ]
+ }
+]

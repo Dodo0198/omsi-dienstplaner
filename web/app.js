@@ -293,7 +293,10 @@ async function updates() {
   const install = async u => { $('updh').textContent = 'Update wird installiert'; $('updt').textContent = `Version ${u.latest} wird geladen. Der Dienstplaner startet danach neu.`; $('updgo').disabled = true; $('updlater').hidden = true; $('updal').hidden = true; if (!$('updd').open) $('updd').showModal();
     try { await D.updateInstall(); } catch (e) { $('updh').textContent = 'Update fehlgeschlagen'; $('updt').textContent = clean(e) + ' Die bisherige Version bleibt.'; $('updgo').disabled = false; $('updlater').hidden = false; } };
   const show = u => {
-    $('updh').textContent = `Version ${u.latest} ist da`; const pts = String(u.notes ?? '').split(/\n|;\s*/).map(x => x.trim().replace(/^[-•]\s*/, '').replace(/\.$/, '')).filter(Boolean); $('updn').innerHTML = pts.length ? 'Neu:<ul style="margin:4px 0 0;padding-left:20px;font-size:15px">' + pts.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
+    $('updh').textContent = `Version ${u.latest} ist da`; const li = L => '<ul style="margin:2px 0 6px;padding-left:20px;font-size:15px">' + L.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+    const ch = (u.changes ?? []).filter(c => c.notes?.length);
+    if (ch.length > 1) $('updn').innerHTML = '<div style="max-height:300px;overflow:auto">' + ch.map(c => `<b style="font-size:14px">Version ${esc(c.version)}</b>` + li(c.notes)).join('') + '</div>';
+    else { const pts = ch.length ? ch[0].notes : String(u.notes ?? '').split(/\n|;\s*/).map(x => x.trim().replace(/^[-•]\s*/, '').replace(/\.$/, '')).filter(Boolean); $('updn').innerHTML = pts.length ? 'Neu:' + li(pts) : ''; }
     $('updt').textContent = u.setup ? `Du hast ${u.current}. Diese Version braucht ein neues Setup: Lade den aktuellen Stand von GitHub, baue ihn mit „npm run setup“ und installiere ihn.` : `Du hast ${u.current}. Das Update dauert nur ein paar Sekunden.`;
     $('updgo').hidden = u.setup; $('updweb').hidden = !u.setup; $('updal').hidden = u.setup; $('updauto').checked = mode() === 'auto'; $('updgo').disabled = false; $('updlater').hidden = false;
     $('updgo').onclick = () => { if ($('updauto').checked) setMode('auto'); install(u); };

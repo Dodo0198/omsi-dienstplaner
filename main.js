@@ -22,7 +22,7 @@ const needSetup = m => (m.boot ?? 99) > B.boot;
 ipcMain.handle('version', () => current.version);
 ipcMain.handle('updateCheck', async () => {
   await fresh(); const m = await get(RAW + 'manifest.json', 'json');
-  return { current: current.version, latest: m.version, notes: m.notes ?? '', available: newer(m.version, current.version), setup: needSetup(m) };
+  return { current: current.version, latest: m.version, notes: m.notes ?? '', changes: (m.history ?? []).filter(h => newer(h.version, current.version)), available: newer(m.version, current.version), setup: needSetup(m) };
 });
 ipcMain.handle('updateInstall', async () => {
   await fresh(); const m = await get(RAW + 'manifest.json', 'json'); if (needSetup(m)) throw new Error('Für diese Version ist ein neues Setup nötig.');
