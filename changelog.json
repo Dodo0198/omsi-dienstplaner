@@ -1,5 +1,11 @@
 [
  {
+  "version": "0.7.0.9",
+  "notes": [
+   "Versionsnummer in den Einstellungen und unter dem Titel sauberer gesetzt"
+  ]
+ },
+ {
   "version": "0.7.0.8",
   "notes": [
    "Wird eine Version übersprungen, zeigt das Update-Fenster die Änderungen aller verpassten Versionen"
