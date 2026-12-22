@@ -115,7 +115,7 @@ summary{cursor:pointer;font-size:14px;color:var(--teal);min-height:26px}.st{marg
 <label>Fahrzeit ohne Pause höchstens (min)<input type="number" min="1" id="maxd"></label><label>Anschluss suchen bis (min)<input type="number" min="1" id="wait"></label></div><h3 style="margin-top:18px">Verkehrsunternehmen zuordnen</h3><p class="mut">Das Unternehmen wird aus dem Namen der KI-Fahrzeuggruppe jedes Umlaufs abgeleitet. Busgattungen wie Xbus oder Gelenkbus zählen nicht als Unternehmen. Gib zwei Unternehmen denselben Namen, um sie zusammenzulegen. Ein leeres Feld stellt die Erkennung wieder her.</p><div id="opl" style="display:grid;gap:10px"></div></div>
 </section>
 <section class="pane" id="dp"><div class="dh"><h2>Dienst</h2><button id="undo">Rückgängig</button><button id="new">Neuer Dienst</button></div><div class="dh" style="margin-top:8px"><select id="duty" aria-label="Gespeicherte Dienste" style="flex:1;max-width:none"></select><button id="del">Löschen</button></div>
-<div id="card"><div class="h"><label>Dienstnummer<input id="nr"></label><label>Fahrer<input id="drv"></label><label>Bus<input id="bus"></label></div>
+<div id="card"><div class="h"><label>Dienstnummer<input id="nr"></label><label>Fahrer<input id="drv"></label><label>Bus<input id="bus" list="busl" placeholder="Wagennummer"><datalist id="busl"></datalist></label></div>
 <div id="legs"></div>
 <div class="nt"><label>Notiz<textarea id="note" rows="2"></textarea></label></div></div>
 <div class="ft"><button class="p" id="pdf">Als PDF speichern</button><button id="copy">Als Text kopieren</button><label class="chk"><input type="checkbox" id="stops">mit allen Haltestellen</label></div>

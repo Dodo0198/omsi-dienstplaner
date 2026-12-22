@@ -57,7 +57,7 @@ function fillLines() {
 const opsIn = () => [...new Set(pool().map(l => l.op))].sort((a, b) => a.localeCompare(b, 'de'));
 function autoFrom() {
   const A = S.auto, m = new Map(), os = opsIn(); if (!os.includes(A.op)) A.op = '';
-  $('aOp').innerHTML = `<option value="">${os.length > 1 ? 'Alle, nie gemischt' : 'Nur eines erkannt'}</option>` + (os.length > 1 ? os.map(x => `<option>${esc(x)}</option>`).join('') : ''); $('aOp').value = os.length > 1 ? A.op : ''; if (![...$('aLine').options].some(o => o.value === A.line)) A.line = '';
+  $('aOp').innerHTML = `<option value="">${os.length > 1 ? 'Alle, nie gemischt' : os[0] || 'Nicht erkannt'}</option>` + (os.length > 1 ? os.map(x => `<option>${esc(x)}</option>`).join('') : ''); $('aOp').value = os.length > 1 ? A.op : ''; if (![...$('aLine').options].some(o => o.value === A.line)) A.line = '';
   for (const l of pool()) if ((!A.line || l.route === A.line || l.svc) && (!l.svc || S.opt.dead) && (!A.op || l.op === A.op) && busOk(l, A.bus)) { const k = C.place(l.from); if (!m.has(k) || l.from.length < m.get(k).length) m.set(k, l.from); }
   if (!m.has(A.from)) A.from = '';
   $('aFrom').innerHTML = '<option value="">Beliebig</option>' + [...m].sort((a, b) => a[1].localeCompare(b[1], 'de')).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('');
@@ -105,7 +105,15 @@ const under = l => `Umlauf ${l.tour}${l.line === l.route ? '' : ` (${l.line})`}$
 const chip = l => `<span class="ln${l.svc ? ' sv' : ''}">${esc(l.route)}</span>`;
 
 // ---- Anzeige
-function render() { head(); list(); card(); save(); }
+// Bus: passende Fahrzeuge aus der KI-Gruppe der Umläufe im Dienst vorschlagen, einmal automatisch eintragen
+function busPick() {
+  const d = duty(), L = legsOf(d).filter(l => !l.svc); if (!L.length) { $('busl').innerHTML = ''; return; }
+  const per = new Map(); for (const l of L) if (!per.has(l.ai)) per.set(l.ai, { l, cars: C.cars(data.ai[(l.ai || '').trim().toLowerCase()]) });
+  const all = [...new Set([...per.values()].flatMap(x => x.cars))];
+  $('busl').innerHTML = all.slice(0, 300).map(c => `<option value="${esc(c)}">`).join('');
+  if (!d.busSet && (!d.bus || d.busTk !== L[0].tk)) { const x = per.get(L[0].ai); if (x?.cars.length) { let h = 0; for (const ch of L[0].tk) h = (h * 31 + ch.charCodeAt(0)) >>> 0; d.bus = x.cars[h % x.cars.length]; d.busTk = L[0].tk; $('bus').value = d.bus; } } // gleicher Umlauf, gleicher Wagen
+}
+function render() { head(); list(); card(); busPick(); save(); }
 function head() {
   const d = duty(), L = legsOf(d), r = C.check(L, lim());
   $('src').textContent = demo ? 'Noch keine Map geladen. Wähle oben im gelben Feld deine Map aus. Findet der Dienstplaner OMSI 2 nicht selbst, gib den Ordner über das Zahnrad an. Deine OMSI-Dateien werden nur gelesen.' : `${map.note || `Map: ${map.name}.`} Am gewählten Tag fahren ${routes(pool()).length} Linien mit ${pool().filter(l => !l.svc).length} Fahrten. ${map.hof ? `IBIS-Codes aus „${map.hof.file}“.` : 'Keine passende .hof in den Busordnern gefunden, deshalb ohne IBIS-Codes.'}`;
@@ -216,7 +224,7 @@ $('date').onchange = () => { if (!$('date').value) return; S.date = duty().date 
 $('kind').onchange = () => { S.kind = $('kind').value; load(); render(); };
 $('ua').onchange = () => { S.ua = $('ua').checked; fillLines(); autoFrom(); list(); save(); };
 $('stops').onchange = () => { S.stops = $('stops').checked; save(); };
-for (const k of ['nr', 'drv', 'bus', 'note']) $(k).oninput = () => { duty()[k] = $(k).value; if (k === 'nr') card(); save(); };
+for (const k of ['nr', 'drv', 'bus', 'note']) $(k).oninput = () => { duty()[k] = $(k).value; if (k === 'bus') duty().busSet = true; if (k === 'nr') card(); save(); };
 for (const k in OPT) $(k).onchange = () => { const v = parseInt($(k).value, 10); S.opt[k] = v >= 0 ? v : OPT[k]; $(k).value = S.opt[k]; if (k === 'dead') { makeNet(); autoFrom(); } fresh(); render(); };
 $('new').onclick = () => { mark(); const b = blank(); b.drv = b.drv || duty().drv; S.duties.push(b); S.cur = S.duties.length - 1; fresh(); fill(); render(); };
 $('del').onclick = () => { mark(); S.duties.splice(S.cur, 1); if (!S.duties.length) S.duties = [blank()]; S.cur = Math.max(0, S.cur - 1); go(); };

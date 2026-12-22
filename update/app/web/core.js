@@ -58,15 +58,23 @@ Core.parseChrono = text => {
 
 // ailists.cfg: Gruppe -> { hof, files: Fahrzeugdateien, paints, plates: Lackierungen und Kennzeichen }
 Core.parseAi = text => {
-  const o = {}; let cur = null; const neu = () => ({ hof: '', files: [], paints: [], plates: [] });
+  const o = {}; let cur = null; const neu = () => ({ hof: '', files: [], paints: [], plates: [], cars: [] });
   blocks(text, (k, n) => {
     const rest = f => { while (n.peek() !== undefined && !n.peek().startsWith('[')) f(n()); };
     if (k === 'aigroup_depot') { cur = o[low(n())] = neu(); cur.hof = n().trim(); }
     else if (k === 'aigroup_2') { const g = o[low(n())] = neu(); cur = null; let first = true;
       rest(s => { const v = s.split('\t')[0].trim(); if (/\.(bus|ovh|sco|zug)$/i.test(v)) g.files.push(v); else if (first) g.hof = v; first = false; }); }
-    else if (k === 'aigroup_depot_typgroup_2') { cur?.files.push(n().trim()); rest(s => { const [, plate, paint] = s.split('\t'); if (cur && plate) { cur.plates.push(plate.trim()); cur.paints.push((paint ?? '').trim()); } }); }
+    else if (k === 'aigroup_depot_typgroup_2') { const file = n().trim(); cur?.files.push(file); rest(s => { const [nr, plate, paint] = s.split('\t'); if (cur && plate) { cur.plates.push(plate.trim()); cur.paints.push((paint ?? '').trim()); } if (cur && nr?.trim()) cur.cars.push({ nr: nr.trim(), plate: (plate ?? '').trim(), paint: (paint ?? '').trim(), file }); }); }
   });
   return o;
+};
+// Fahrzeuge einer KI-Gruppe für das Feld "Bus": Wagennummer und Lackierung aus der ailists.cfg
+Core.cars = g => {
+  if (!g) return [];
+  const model = f => (f || '').split(/[\\/]/).slice(-2, -1)[0]?.replace(/_/g, ' ') ?? '';
+  const L = g.cars?.length ? g.cars : g.plates.map((p, i) => ({ nr: '', plate: p, paint: g.paints[i] ?? '', file: g.files[0] }));
+  return L.map(c => { const nr = c.nr || /\d{2,}/.exec(c.plate)?.[0] || c.plate, paint = c.paint && c.paint !== c.plate ? c.paint.replace(` (${nr})`, '').trim() : '';
+    return [nr, [model(c.file), paint].filter(Boolean).join(', ')].filter(Boolean).join(' – '); }).filter((x, i, A) => x && A.indexOf(x) === i);
 };
 // Busgröße aus dem Gruppennamen, sonst aus den Fahrzeugdateien der Gruppe. '' = nicht erkennbar.
 const kindOf = (s, file) => {
@@ -89,11 +97,14 @@ Core.fits = (a, b) => { const x = Core.size(a), y = Core.size(b); return x === y
 
 // Verkehrsunternehmen aus dem Namen der KI-Fahrzeuggruppe: Fahrzeugangaben weglassen, "Taxi Brenk Gelenkbus" -> "Taxi Brenk".
 const VEH = /^(x-?bus|x-?busse|x-?bus-?linien?|(elektro|e-?|diesel|hybrid|gro(ss|ß)(raum)?|doppel|niederflur)*(solo|gelenk)(bus|busse|wagen|zug|züge)?|express|nacht|regio|schul|ki|ai|bus|busse|omnibusse|linienbus|linienbusse|fahrzeuge?|standard|standardbus|midi|midibus(se)?|mini|minibus(se)?|kleinbus(se)?|doppeldecker|(elektro|e-?)bus(se)?|überland|niederflur|hochflur|low|entry|le|nf|dd|sl|sg|sb|gb|nl|ng|nn|nü|ül|kb|gn|gl|g|c2|e|ü|euro|eev|hybrid|elektro|man|mb|mercedes|mercedes-benz|benz|evobus|setra|solaris|urbino|citaro|capacity|lion|lions|lion's|lion´s|city|facelift|fl|vdl|citea|iveco|crossway|urbanway|volvo|neoplan|irisbus|o\d+\w*|a\d\d|linien?|umlauf|umläufe|kurse?|gruppe|depot|alle|und|\d+([.,]\d+)?m?)$/i;
+// Straßenbahnen und Züge: der Gruppenname nennt dann meist nur Fahrzeug und Gegend
+const RAIL = /^(tram|trams|straßenbahn(en)?|strassenbahn(en)?|stadtbahn(en)?|variobahn|combino|flexity|avenio|citadis|tramino|tango|gt\d+\w*|m8c|nf6d|t6|b80|tw\d*|triebwagen|s-?bahn|u-?bahn|zug|züge|zuege|lok|regionalbahn|regionalexpress|ice|ic|lint\d*|talent\d*|flirt\d*|desiro)$/i;
 // Gattungen, die am Anfang zu einem Namen gehören können ("Stadtbus Zweiberg"), sonst aber keiner sind.
 const WEAK = /^(stadt|regio|schnell|express|nacht|metro|schul|fahrschul|reise|überland|orts|bürger|regional)bus(se)?$/i;
 Core.opName = ai => {
   const bare = ai.replace(/\([^)]*\)/g, ' '); if (bare !== ai) { const n = Core.opName(bare); if (n) return n; } // Standort in Klammern: "AVG Solowagen (Kranenburg)"
-  const w = ai.split(/[\s_()\[\]\/,;:+&|]+|-(?=\s|$)|(?<=\s)-/).filter(Boolean).filter(x => !VEH.test(x) && /[a-zäöüß].*[a-zäöüß]/i.test(x));
+  const parts = ai.split(/[\s_()\[\]\/,;:+&|]+|-(?=\s|$)|(?<=\s)-/).filter(Boolean);
+  const w = parts.filter(x => !VEH.test(x) && !RAIL.test(x) && /[a-zäöüß].*[a-zäöüß]/i.test(x));
   return w.some(x => !WEAK.test(x)) ? w.filter((x, i) => !i || !WEAK.test(x)).join(' ') : '';
 };
 // Allgemeine Wörter reichen allein nicht, um zwei Namen demselben Unternehmen zuzuordnen.
@@ -101,13 +112,19 @@ const GENERIC = /^(taxi|stadtwerke|verkehrsbetriebe?|verkehrsgesellschaft|reisen
 const most = a => { const m = new Map(); for (const x of a) if (x) m.set(x, (m.get(x) ?? 0) + 1); const b = [...m].sort((p, q) => q[1] - p[1])[0]; return b && b[1] * 2 > a.length ? b[0] : ''; };
 const plateOf = p => p.replace(/\s*\d.*$/, '').trim().toUpperCase();
 // Liefert KI-Gruppe -> Verkehrsunternehmen. names: eigene Zuordnungen der Person je Gruppe.
+// Bekannte Maps und ihr Verkehrsunternehmen (nach der Liste der IVU.ticket.box), falls die Map selbst keins nennt
+const MAPOP = [['Aachen', 'ASEAG'], ['Aachen 2015', 'ASEAG'], ['Aachen Kleinschreibung', 'ASEAG'], ['Aachen Kleinschreibung 2015', 'ASEAG'], ['Ahlheim 3.1', 'AVG'], ['Ahlheim 4_neu', 'AVG'], ['Ahlheim_Laurenzbach', 'AVG'], ['Ahlheim_Laurenzbach_Updated', 'AVG'], ['BRT Berlin', 'BVG'], ['Bad Huegelsdorf 2020 Eurobus', 'Eurobus'], ['Bad Huegelsdorf 2020 VBBH', 'VBBH'], ['Bad_Kinzau_3', 'VKL'], ['Baumgarten', 'BGVB'], ['Berlin_Buch', 'BVG'], ['Bremen', 'BSAG'], ['Bremen SEV', 'BSAG'], ['Bremen ab 2016', 'BSAG'], ['Bremen ab 2018', 'BSAG'], ['Dobel', 'RVS'], ['DresdenV1', 'DVB'], ['Dusseldorf', 'Rheinbahn'], ['Felsheim', 'SWF'], ['Fikcyjny Szczecin', 'ZDiTM'], ['Freyfurt 2016', 'VGF'], ['Freyfurt Modded', 'VGF'], ['Friedrichstadt', 'VKF'], ['GPM InterEssonne', 'GPM'], ['GPM Transdev les Cars Moulon', 'GPM'], ['Grundorf', 'RGV'], ['HafenCity Linienpack 2018', 'HOCHBAHN'], ['Hagenau', 'SWH'], ['Hamburg (HHA 2015)', 'HOCHBAHN'], ['Hamburg (HHA 2022)', 'HOCHBAHN'], ['Hamburg (HHA)', 'HOCHBAHN'], ['Hamburg (VHH PVG 2015)', 'VHH'], ['Hamburg (VHH PVG)', 'VHH'], ['Innsbruck', 'IVB'], ['Koeln', 'KVB'], ['Krefrath', 'SWK'], ['Krummenaab', 'KVG'], ['Krummenaab 2019', 'KVG'], ['Lahnau V2', 'OLG'], ['Lemmental V3', 'RVL'], ['Lemmental V3 Updated', 'RVL'], ['Lucerne_Line_24_', 'VBL'], ['Mainz', 'MM'], ['Manningen', 'MVB'], ['Muenchen', 'MVG'], ['Neuendorf', 'NEU'], ['Neustedt', 'NVB'], ['Oberstedt V2', 'OVV'], ['Palma', 'EMT'], ['Probacher Land v1.2', 'PBV'], ['Projekt Szczecin', 'ZDiTM'], ['Projekt Szczecin XC6', 'ZDiTM'], ['Regiobus Mittelsachsen', 'RBM'], ['Region Grundorf V4.0', 'RGV'], ['Rheinhausen', 'RVB'], ['Ruhrau', 'RVAG'], ['Ruhrau_V2', 'RVAG'], ['Ruhrgebiet', 'BOGESTRA'], ['Spandau', 'BVG'], ['Spandau 1986', 'BVG'], ['Spandau 1988', 'BVG'], ['Spandau 1989-11', 'BVG'], ['Spandau 1989-12', 'BVG'], ['Spandau 1990', 'BVG'], ['Spandau 1991', 'BVG'], ['Spandau 1992', 'BVG'], ['Spandau 1994', 'BVG'], ['St-Servan', 'PDO'], ['Steinkirchen V2', 'VGS'], ['Städtedreieck V3', 'ROGIS'], ['Städtedreieck21', 'ROGIS'], ['Tettau', 'OVF'], ['Waldhofen', 'BWh'], ['Waldhofen 2013', 'BWh'], ['Wuppertal', 'WSW'], ['X10 Berlin', 'BVG']];
+const flatName = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+Core.mapOperator = name => { const n = flatName(name); if (n.length < 4) return ''; const hit = MAPOP.filter(([k]) => { const f = flatName(k); return n === f || n.startsWith(f) || f.startsWith(n); }).sort((a, b) => b[0].length - a[0].length)[0]; return hit?.[1] ?? ''; };
 Core.operators = (data, names) => {
   const raw = new Map(), words = n => n.toLowerCase().split(/[\s-]+/).filter(Boolean), squash = n => words(n).join('');
   // Nennt der Gruppenname kein Unternehmen, zählt die Lackierung: "ROGIS21 Trolli" -> "ROGIS"
   const paint = k => { const n = most((data.ai[k]?.paints ?? []).map(p => p.split(/[\s_]+/)[0].replace(/\d+$/, ''))); return n.length > 1 && !VEH.test(n) && !WEAK.test(n) ? n : ''; };
   const groups = new Set(Object.keys(data.ai)); for (const l of Object.values(data.lines)) for (const t of l.tours) groups.add(low(t.ai));
   const disp = new Map(); for (const l of Object.values(data.lines)) for (const t of l.tours) disp.set(low(t.ai), t.ai);
-  const name0 = k => Core.opName(disp.get(k) ?? k) || paint(k);
+  // Ein Gruppenname, der nur die Gegend der Map nennt ("Ruhrgebiet Variobahn" auf der Map Ruhrgebiet), ist kein Unternehmen
+  const region = n => { const f = flatName(n), m = flatName(data.name); return f.length > 2 && m.startsWith(f); };
+  const name0 = k => { const n = Core.opName(disp.get(k) ?? k); return n && !region(n) ? n : paint(k); };
   for (const k of disp.keys()) { const n = name0(k); if (n && !raw.has(squash(n))) raw.set(squash(n), n); }
   // "TL Tours", "TL-Tours" und "TL Tours Nord" zu einem Unternehmen zusammenfassen
   const canon = new Map(), short = [...raw.values()].sort((a, b) => words(a).length - words(b).length || a.length - b.length), done = [];
@@ -128,7 +145,7 @@ Core.operators = (data, names) => {
   const byPlate = k => { const p = most((data.ai[k]?.plates ?? []).map(plateOf)); return p && [...plates.get(p) ?? []].sort((a, b) => b[1] - a[1])[0]?.[0]; };
   const seen = new Map(), same = n => { n = n.trim(); const k = low(n); if (!seen.has(k)) seen.set(k, n); return seen.get(k); };
   const memo = new Map();
-  return ai => { const k = low(ai); if (!memo.has(k)) { const h = data.ai[k]?.hof ?? ''; memo.set(k, same(known(k) || byPlate(k) || (h && !low(h).startsWith(low(data.name || '\u0000')) ? h : 'Stammbetrieb'))); } return memo.get(k); };
+  return ai => { const k = low(ai); if (!memo.has(k)) { const h = data.ai[k]?.hof ?? ''; memo.set(k, same(known(k) || byPlate(k) || (h && !low(h).startsWith(low(data.name || '\u0000')) ? h : Core.mapOperator(data.folder || data.name) || Core.mapOperator(data.name) || 'Stammbetrieb'))); } return memo.get(k); };
 };
 
 // .hof (Busordner): Ziele und IBIS-Routen. Zeilenenden ohne Tabs, Leerzeichen und Anführungszeichen.

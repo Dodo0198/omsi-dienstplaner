@@ -1,8 +1,8 @@
 {
- "version": "0.6.5",
+ "version": "0.6.6",
  "boot": 1,
  "minShell": 99,
- "notes": "Bestehende Dienste mit kurzer Nummer (z. B. 1) bekommen einmalig eine sechsstellige Nummer.",
+ "notes": "Bus wird aus der ailists.cfg vorgeschlagen (Wagennummer und Lackierung); Straßenbahn-Gruppen zählen nicht mehr als Unternehmen; bekannte Maps zeigen ihr Verkehrsunternehmen.",
  "app": [
   {
    "path": "main.js",
@@ -14,15 +14,15 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "c2d2a6303e0427d23202a7aebce46e8a3c00d312d4ba7f29f3f6190d9eb96230"
+   "sha256": "80c8887a4b9d91115cc8ad3927f4097263e60c8fed1bfdb555a6855d7f1dc557"
   },
   {
    "path": "web/core.js",
-   "sha256": "4139f6a97ddacb2e10e6f9863b0ead34bd6a16f25ee73347749949b533c6ac5e"
+   "sha256": "320b926c570344dfa326ae27fdc965e5db3b1704679a5d329fdb3b9063f06b02"
   },
   {
    "path": "web/index.html",
-   "sha256": "fc86cb623793ce855b22d1ebb7ba4a89a564dd89c255d2a09770db443267605b"
+   "sha256": "46ee732d7e467c6e3275653225cb3c0cf567ace2d3471f37d3d85af68484ee0c"
   },
   {
    "path": "web/vendor/Barlow-LICENSE.txt",
