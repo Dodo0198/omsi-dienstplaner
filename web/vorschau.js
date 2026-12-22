@@ -8,8 +8,8 @@ if (!window.omsiHost) {
     i.oncancel = () => ok(''); i.click();
     i.onchange = () => {
       files = new Map(); dirs = new Map();
-      for (const f of i.files) { const p = f.webkitRelativePath; if (!/\.(ttl|ttp|cfg|txt|hof|bus)$/i.test(p)) continue;
-        const v = /(?:^|\/)vehicles\/([^/]+\/[^/]+\.(?:hof|bus))$/i.exec(p); if (v) { add('Vorschau/Vehicles/' + v[1], f); continue; }
+      for (const f of i.files) { const p = f.webkitRelativePath; if (!/\.(ttl|ttp|cfg|txt|hof|bus|clb)$/i.test(p)) continue;
+        const v = /(?:^|\/)vehicles\/([^/]+\/(?:texture\/(?:[^/]+\/)?)?[^/]+\.(?:hof|bus|clb))$/i.exec(p); if (v) { add('Vorschau/Vehicles/' + v[1], f); continue; }
         const m = /(?:^|\/)maps\/(.+)$/i.exec(p); if (m) add('Vorschau/maps/' + m[1], f); else if (/(^|\/)ttdata\/|\.(cfg|txt)$/i.test(p)) add('Vorschau/maps/' + p, f); }
       ok('Vorschau');
     };

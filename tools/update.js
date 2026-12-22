@@ -9,5 +9,5 @@ const files = ['main.js', 'preload.js', ...walk('web').filter(f => f !== 'web/au
 fs.rmSync(out, { recursive: true, force: true });
 const list = files.map(f => { const b = fs.readFileSync(path.join(root, f)); fs.mkdirSync(path.dirname(path.join(out, 'app', f)), { recursive: true }); fs.writeFileSync(path.join(out, 'app', f), b); return { path: f, sha256: crypto.createHash('sha256').update(b).digest('hex') }; });
 // minShell 99: Setups vor 0.6.0 kennen nur das alte Verfahren und zeigen "neues Setup nötig"
-fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ version: pkg.version, boot, minShell: 99, notes: process.argv[2] ?? '', app: list }, null, 1));
+fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ version: pkg.version, boot, minShell: 99, notes: process.argv.slice(2).join('\n'), app: list }, null, 1));
 console.log(`update/ für Version ${pkg.version} (Starter ${boot}) mit ${list.length} Dateien geschrieben.`);

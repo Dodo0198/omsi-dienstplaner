@@ -93,6 +93,7 @@ function fill() {
   const A = S.auto; $('aBeg').value = A.beg; $('aLen').value = A.len; $('aPause').checked = A.pause; $('aHome').checked = A.home; $('aBus').value = A.bus; $('aStay').checked = A.stay;
   $('date').value = S.date; $('kind').value = S.kind; $('ua').checked = S.ua; $('stops').checked = S.stops;
   for (const k in OPT) $(k).value = S.opt[k];
+  if (!duty().drv && me()) duty().drv = me();
   for (const k of ['nr', 'drv', 'note']) $(k).value = duty()[k]; fillBus();
 }
 const legsOf = d => d.legs.map(k => byKey.get(k)).filter(Boolean).sort((a, b) => a.s - b.s);
@@ -276,21 +277,29 @@ async function listFrom(hit) {
   roots = Object.fromEntries(maps.filter((x, i) => has[i]).map(x => [x.name, () => deskFiles(`${hit}/maps/${x.name}`)]));
   mapList(); $('msg').textContent = `${D.preview ? 'Ordner geöffnet.' : `OMSI 2 gefunden: ${winPath(hit)}.`} ${Object.keys(roots).length} Maps stehen zur Auswahl.`;
 }
-// Bus: Auswahl aus den .bus-Dateien im Ordner Vehicles (KI-Busse und Anhänger ausgeblendet)
+// Bus: Auswahl der Repaints aus dem Ordner Vehicles (KI-Busse und Anhänger ausgeblendet)
 var BUSES = [];
 const NOBUS = /(^|[^a-z])(ki|ai)([^a-z]|$)|parked|_trail|trail[^a-z]|anh(a|ä)nger|nachläufer/i;
 async function busScan() {
   const V = savedPath() + '/Vehicles'; if (!savedPath() || !await ok2(V)) return fillBus();
-  const out = [], dirs = (await D.fs.readdir(V).catch(() => [])).filter(x => x.isDirectory).map(x => x.name);
-  for (let i = 0; i < dirs.length; i += 25) await Promise.all(dirs.slice(i, i + 25).map(async d => {
-    const all = await D.fs.readdir(`${V}/${d}`).catch(() => []), hofs = all.filter(x => x.isFile && /\.hof$/i.test(x.name)).map(x => hofKey(x.name));
-    const L = all.filter(x => x.isFile && /\.bus$/i.test(x.name) && !NOBUS.test(x.name) && !NOBUS.test(d));
-    for (const f of L) { try { const t = C.decode(await D.fs.readFile(`${V}/${d}/${f.name}`)).split(/\r\n|\n|\r/), k = t.findIndex(x => x.trim().toLowerCase() === '[friendlyname]');
-      const mk = k >= 0 ? (t[k + 1] ?? '').trim() : '', md = k >= 0 ? (t[k + 2] ?? '').trim() : '';
-      out.push({ hofs, group: d.replace(/_/g, ' '), name: md || mk || f.name.replace(/\.bus$/i, ''), file: f.name }); } catch {} }
+  const out = [], dirs = (await D.fs.readdir(V).catch(() => [])).filter(x => x.isDirectory && !NOBUS.test(x.name)).map(x => x.name);
+  const text = async f => C.decode(await D.fs.readFile(f)).split(/\r\n|\n|\r/);
+  const key = (t, k) => { const i = t.findIndex(x => x.trim().toLowerCase() === k); return i >= 0 ? (t[i + 1] ?? '').trim() : ''; };
+  for (let i = 0; i < dirs.length; i += 20) await Promise.all(dirs.slice(i, i + 20).map(async d => {
+    const all = await D.fs.readdir(`${V}/${d}`).catch(() => []);
+    const hofs = all.filter(x => x.isFile && /\.hof$/i.test(x.name)).map(x => hofKey(x.name));
+    const buses = all.filter(x => x.isFile && /\.bus$/i.test(x.name) && !NOBUS.test(x.name)); if (!buses.length) return;
+    // Repaints: .clb-Dateien im Ordner Texture (auch eine Ebene tiefer), der Name steht hinter [name]
+    const clbs = [], T = `${V}/${d}/Texture`, tl = await D.fs.readdir(T).catch(() => []);
+    for (const x of tl) if (x.isFile && /\.clb$/i.test(x.name)) clbs.push(`${T}/${x.name}`);
+    await Promise.all(tl.filter(x => x.isDirectory).map(async x => { for (const y of await D.fs.readdir(`${T}/${x.name}`).catch(() => [])) if (y.isFile && /\.clb$/i.test(y.name)) clbs.push(`${T}/${x.name}/${y.name}`); }));
+    const paints = new Set(); for (const f of clbs) { try { paints.add(key(await text(f), '[name]') || f.split('/').at(-1).replace(/\.clb$/i, '')); } catch {} }
+    let model = ''; try { const t = await text(`${V}/${d}/${buses[0].name}`), k = t.findIndex(x => x.trim().toLowerCase() === '[friendlyname]'); model = k >= 0 ? (t[k + 2] ?? '').trim() : ''; } catch {}
+    const group = d.replace(/_/g, ' ');
+    if (paints.size) for (const r of paints) out.push({ hofs, group, label: r, value: `${r} (${group})` });
+    else for (const b of buses) out.push({ hofs, group, label: b.name.replace(/\.bus$/i, ''), value: `${b.name.replace(/\.bus$/i, '')} (${group})` });
   }));
-  const seen = new Map(); for (const b of out) { const k = b.group + '|' + b.name; seen.set(k, (seen.get(k) ?? 0) + 1); }
-  BUSES = out.map(b => ({ ...b, label: seen.get(b.group + '|' + b.name) > 1 ? `${b.name} (${b.file.replace(/\.bus$/i, '')})` : b.name })).sort((a, b) => a.group.localeCompare(b.group, 'de') || a.label.localeCompare(b.label, 'de', { numeric: true }));
+  BUSES = out.sort((a, b) => a.group.localeCompare(b.group, 'de') || a.label.localeCompare(b.label, 'de', { numeric: true }));
   fillBus();
 }
 // Nur Busse, in deren Ordner die .hof der gewählten Map liegt (dieselbe Datei wie für die IBIS-Codes oder eine, die die KI-Gruppen der Map nennen)
@@ -302,7 +311,7 @@ function fitBuses() {
 }
 function fillBus() {
   const v = duty().bus ?? '', G = new Map(), fit = fitBuses(); for (const b of fit) (G.get(b.group) ?? G.set(b.group, []).get(b.group)).push(b);
-  const val = b => b.label, has = fit.some(b => val(b) === v);
+  const val = b => b.value, has = fit.some(b => val(b) === v);
   $('bus').innerHTML = `<option value="">${fit.length ? 'Bus wählen' : BUSES.length ? 'Kein Bus mit passender .hof' : 'Keine Busse gefunden'}</option>` + (v && !has ? `<option>${esc(v)}</option>` : '') + [...G].map(([g, L]) => `<optgroup label="${esc(g)}">${L.map(b => `<option value="${esc(val(b))}">${esc(b.label)}</option>`).join('')}</optgroup>`).join('');
   $('bus').value = v;
 updates();
@@ -319,7 +328,7 @@ async function updates() {
   const install = async u => { $('updh').textContent = 'Update wird installiert'; $('updt').textContent = `Version ${u.latest} wird geladen. Der Dienstplaner startet danach neu.`; $('updgo').disabled = true; $('updlater').hidden = true; $('updal').hidden = true; if (!$('updd').open) $('updd').showModal();
     try { await D.updateInstall(); } catch (e) { $('updh').textContent = 'Update fehlgeschlagen'; $('updt').textContent = clean(e) + ' Die bisherige Version bleibt.'; $('updgo').disabled = false; $('updlater').hidden = false; } };
   const show = u => {
-    $('updh').textContent = `Version ${u.latest} ist da`; $('updn').textContent = u.notes ? 'Neu: ' + u.notes : '';
+    $('updh').textContent = `Version ${u.latest} ist da`; const pts = String(u.notes ?? '').split(/\n|;\s*/).map(x => x.trim().replace(/^[-•]\s*/, '').replace(/\.$/, '')).filter(Boolean); $('updn').innerHTML = pts.length ? 'Neu:<ul style="margin:4px 0 0;padding-left:20px;font-size:15px">' + pts.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
     $('updt').textContent = u.setup ? `Du hast ${u.current}. Diese Version braucht ein neues Setup: Lade den aktuellen Stand von GitHub, baue ihn mit „npm run setup“ und installiere ihn.` : `Du hast ${u.current}. Das Update dauert nur ein paar Sekunden.`;
     $('updgo').hidden = u.setup; $('updweb').hidden = !u.setup; $('updal').hidden = u.setup; $('updauto').checked = mode() === 'auto'; $('updgo').disabled = false; $('updlater').hidden = false;
     $('updgo').onclick = () => { if ($('updauto').checked) setMode('auto'); install(u); };

@@ -1,12 +1,12 @@
 {
- "version": "0.6.8",
+ "version": "0.6.9",
  "boot": 1,
  "minShell": 99,
- "notes": "Busauswahl zeigt nur Busse, in deren Ordner die passende .hof der Map liegt.",
+ "notes": "Busauswahl zeigt die Repaints der Busse statt der .bus-Dateien\nFahrer wird wieder automatisch eingetragen\nÄnderungen im Update-Fenster stehen als Liste untereinander",
  "app": [
   {
    "path": "main.js",
-   "sha256": "f0c15c438697f526bc67e3e771309b8acb21492260b5590e8c80809acd467cc2"
+   "sha256": "03bfdabcb6675fd6916be936ce9663e6942a69c851c00a5923e9a4cf610276ac"
   },
   {
    "path": "preload.js",
@@ -14,7 +14,7 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "48b53c45050eb19e0fe12fca817b941f239e000e727ff96c365002a148238c04"
+   "sha256": "6da8f748036688eae7db2107f7fd39738093660164ecf2538565b444a2395c5e"
   },
   {
    "path": "web/core.js",
@@ -62,7 +62,7 @@
   },
   {
    "path": "web/vorschau.js",
-   "sha256": "27759ec30f85ce973984016cb5888ed3d3b18cbac1263bb233c8c0d1f8bf6373"
+   "sha256": "f94cb372758c28d8df590b674677af8080be1e7295d4df7ed3ba688e9ea3300a"
   }
  ]
 }
