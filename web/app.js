@@ -386,12 +386,12 @@ useMap(C.build('', []), true); mapList();
   if (!m && D.sample) try { m = await D.sample(); await putMap(m); await listStored(); } catch {}
   if (m && demo && !reading) useMap(m, false); mapList();
   await findOmsi();
-  updates();
 })();
+updates();
 // Updates (nur im Programm): neue Version aus dem GitHub-Repository melden und auf Klick installieren
 async function updates() {
   if (!D.updateCheck) return;
-  try { $('ver').textContent = 'Version ' + await D.version(); } catch {}
+  try { $('ver').textContent = $('verh').textContent = 'Version ' + await D.version(); } catch {}
   let u; try { u = await D.updateCheck(); } catch { return; } // ohne Internet einfach weiter
   if (!u?.available) return;
   $('updt').textContent = u.setup ? `Version ${u.latest} ist da. Dafür ist ein neues Setup nötig.${u.notes ? ' ' + u.notes : ''}` : `Version ${u.latest} ist da (du hast ${u.current}).${u.notes ? ' ' + u.notes : ''}`;

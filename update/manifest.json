@@ -1,11 +1,11 @@
 {
- "version": "0.4.0",
+ "version": "0.4.1",
  "minShell": 1,
- "notes": "Neu: automatische Updates, IVU-Umlaufnummern im PDF, Musterstadt entfernt.",
+ "notes": "Versionsnummer steht jetzt unter dem Titel.",
  "files": [
   {
    "path": "app.js",
-   "sha256": "348f3569f03c8a2f3121298584b89c184ebf7fa5d34a1a35a77c993214338619"
+   "sha256": "736cb6683d7be33d1c19d591df0a7ee4fdf7fe19075069d9a5c49da3e8eeb85b"
   },
   {
    "path": "core.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "c8a43f6f79206a160851a30a8be45c7c3742c76e6439d8bae80c0b173edc54b7"
+   "sha256": "c13e20ae4103515e982cd257cb8ae22a12cebca77df3a36791969b67c44ddcdc"
   },
   {
    "path": "vendor/Barlow-LICENSE.txt",
