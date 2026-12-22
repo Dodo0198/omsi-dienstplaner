@@ -36,7 +36,7 @@ ipcMain.handle('updateInstall', async () => {
 });
 
 // Gelesen werden nur Fahrplan- und Einstellungsdateien, geschrieben nur über den Speichern-Dialog.
-const READABLE = /\.(ttl|ttp|cfg|txt|vdf|hof)$/i;
+const READABLE = /\.(ttl|ttp|cfg|txt|vdf|hof|bus)$/i;
 ipcMain.handle('exists', (e, p) => fs.access(p).then(() => true, () => false));
 ipcMain.handle('readdir', async (e, p) => (await fs.readdir(p, { withFileTypes: true })).map(x => ({ name: x.name, isFile: x.isFile(), isDirectory: x.isDirectory() })));
 ipcMain.handle('readFile', async (e, p, enc) => { if (!READABLE.test(p)) throw new Error('EPERM: Dateityp nicht erlaubt'); return fs.readFile(p, enc === 'utf8' ? 'utf8' : undefined); });

@@ -14,7 +14,8 @@ const AUTO = { beg: '06:00', len: 360, line: '', from: '', pause: true, home: tr
 // Fahrername gilt für alle Maps; neue Dienste bekommen eine zufällige sechsstellige Nummer
 const me = () => { try { return localStorage.getItem('omsi-dienst-fahrer') ?? ''; } catch { return ''; } };
 const newNr = () => { const used = new Set((S.duties ?? []).map(d => d.nr)); let n; do n = String(100000 + Math.floor(Math.random() * 900000)); while (used.has(n)); return n; };
-const blank = () => ({ nr: newNr(), drv: me(), bus: '', note: '', date: S.date, legs: [] });
+const lastBus = () => { try { return localStorage.getItem('omsi-dienst-bus') ?? ''; } catch { return ''; } };
+const blank = () => ({ nr: newNr(), drv: me(), bus: lastBus(), note: '', date: S.date, legs: [] });
 const duty = () => S.duties[S.cur];
 
 // ---- Speichern im Browser: Map in IndexedDB, Dienste je Map in localStorage
@@ -45,8 +46,8 @@ function useMap(m, isDemo) {
 }
 function load() {
   day = C.day(map, S.date, S.kind); data = C.at(map, day.date); data.name = map.name;
-  // Keine fahrbaren Linien: KI_..., AI_... und Ampelsteuerungen ausblenden
-  for (const k in data.lines) if (/^(ki|ai)(?![a-zäöüß])|(^|[^a-zäöüß])ampel/i.test(data.lines[k].name)) delete data.lines[k];
+  // Keine fahrbaren Linien: KI_..., Z_KI ..., AI_..., Züge und Ampelsteuerungen ausblenden
+  for (const k in data.lines) if (/(^|[^a-zäöüß])(ki|ai)(?![a-zäöüß])|(^|[^a-zäöüß])ampel|(^|[^a-zäöüß])(züge|zuege|zug)([^a-zäöüß]|$)/i.test(data.lines[k].name)) delete data.lines[k];
   const r = C.legs(data, day, S.ops); all = r.legs; missing = r.missing; lost = r.lost ?? []; many = new Set(all.map(l => l.op)).size > 1; makeNet(); opForm(); overview(); byKey = new Map(all.map(l => [l.key, l])); ivuOf = C.ivuTours(map.hof, all, ibis);
   fillLines(); autoFrom();
 }
@@ -92,7 +93,7 @@ function fill() {
   const A = S.auto; $('aBeg').value = A.beg; $('aLen').value = A.len; $('aPause').checked = A.pause; $('aHome').checked = A.home; $('aBus').value = A.bus; $('aStay').checked = A.stay;
   $('date').value = S.date; $('kind').value = S.kind; $('ua').checked = S.ua; $('stops').checked = S.stops;
   for (const k in OPT) $(k).value = S.opt[k];
-  for (const k of ['nr', 'drv', 'bus', 'note']) $(k).value = duty()[k];
+  for (const k of ['nr', 'drv', 'note']) $(k).value = duty()[k]; fillBus();
 }
 const legsOf = d => d.legs.map(k => byKey.get(k)).filter(Boolean).sort((a, b) => a.s - b.s);
 const pool = () => all.filter(l => l.runs && l.svc !== 'Pause' && (!S.ua || l.user));
@@ -105,15 +106,7 @@ const under = l => `Umlauf ${l.tour}${l.line === l.route ? '' : ` (${l.line})`}$
 const chip = l => `<span class="ln${l.svc ? ' sv' : ''}">${esc(l.route)}</span>`;
 
 // ---- Anzeige
-// Bus: passende Fahrzeuge aus der KI-Gruppe der Umläufe im Dienst vorschlagen, einmal automatisch eintragen
-function busPick() {
-  const d = duty(), L = legsOf(d).filter(l => !l.svc); if (!L.length) { $('busl').innerHTML = ''; return; }
-  const per = new Map(); for (const l of L) if (!per.has(l.ai)) per.set(l.ai, { l, cars: C.cars(data.ai[(l.ai || '').trim().toLowerCase()]) });
-  const all = [...new Set([...per.values()].flatMap(x => x.cars))];
-  $('busl').innerHTML = all.slice(0, 300).map(c => `<option value="${esc(c)}">`).join('');
-  if (!d.busSet && (!d.bus || d.busTk !== L[0].tk)) { const x = per.get(L[0].ai); if (x?.cars.length) { let h = 0; for (const ch of L[0].tk) h = (h * 31 + ch.charCodeAt(0)) >>> 0; d.bus = x.cars[h % x.cars.length]; d.busTk = L[0].tk; $('bus').value = d.bus; } } // gleicher Umlauf, gleicher Wagen
-}
-function render() { head(); list(); card(); busPick(); save(); }
+function render() { head(); list(); card(); save(); }
 function head() {
   const d = duty(), L = legsOf(d), r = C.check(L, lim());
   $('src').textContent = demo ? 'Noch keine Map geladen. Wähle oben im gelben Feld deine Map aus. Findet der Dienstplaner OMSI 2 nicht selbst, gib den Ordner über das Zahnrad an. Deine OMSI-Dateien werden nur gelesen.' : `${map.note || `Map: ${map.name}.`} Am gewählten Tag fahren ${routes(pool()).length} Linien mit ${pool().filter(l => !l.svc).length} Fahrten. ${map.hof ? `IBIS-Codes aus „${map.hof.file}“.` : 'Keine passende .hof in den Busordnern gefunden, deshalb ohne IBIS-Codes.'}`;
@@ -224,7 +217,7 @@ $('date').onchange = () => { if (!$('date').value) return; S.date = duty().date 
 $('kind').onchange = () => { S.kind = $('kind').value; load(); render(); };
 $('ua').onchange = () => { S.ua = $('ua').checked; fillLines(); autoFrom(); list(); save(); };
 $('stops').onchange = () => { S.stops = $('stops').checked; save(); };
-for (const k of ['nr', 'drv', 'bus', 'note']) $(k).oninput = () => { duty()[k] = $(k).value; if (k === 'bus') duty().busSet = true; if (k === 'nr') card(); save(); };
+for (const k of ['nr', 'drv', 'bus', 'note']) $(k).oninput = () => { duty()[k] = $(k).value; if (k === 'bus') try { localStorage.setItem('omsi-dienst-bus', $(k).value); } catch {} if (k === 'nr') card(); save(); };
 for (const k in OPT) $(k).onchange = () => { const v = parseInt($(k).value, 10); S.opt[k] = v >= 0 ? v : OPT[k]; $(k).value = S.opt[k]; if (k === 'dead') { makeNet(); autoFrom(); } fresh(); render(); };
 $('new').onclick = () => { mark(); const b = blank(); b.drv = b.drv || duty().drv; S.duties.push(b); S.cur = S.duties.length - 1; fresh(); fill(); render(); };
 $('del').onclick = () => { mark(); S.duties.splice(S.cur, 1); if (!S.duties.length) S.duties = [blank()]; S.cur = Math.max(0, S.cur - 1); go(); };
@@ -274,7 +267,7 @@ async function read(n) {
 
 // ---- OMSI 2 auf dem PC finden. Es wird nur gelesen.
 const savedPath = () => { try { return localStorage.getItem('omsi-pfad') || ''; } catch { return ''; } };
-const savePath = p => { try { p ? localStorage.setItem('omsi-pfad', p) : localStorage.removeItem('omsi-pfad'); } catch {} };
+const savePath = p => { try { p ? localStorage.setItem('omsi-pfad', p) : localStorage.removeItem('omsi-pfad'); } catch {} setTimeout(() => busScan(), 0); };
 const cleanPath = p => p.trim().replace(/^["']+|["']+$/g, '').replaceAll('\\', '/').replace(/\/+$/, '').replace(/\/maps$/i, '');
 const winPath = p => /^[a-z]:/i.test(p) ? p.replaceAll('/', '\\') : p;
 async function listFrom(hit) {
@@ -282,6 +275,54 @@ async function listFrom(hit) {
   const maps = (await D.fs.readdir(hit + '/maps')).filter(x => x.isDirectory), has = await Promise.all(maps.map(x => ok2(`${hit}/maps/${x.name}/TTData`)));
   roots = Object.fromEntries(maps.filter((x, i) => has[i]).map(x => [x.name, () => deskFiles(`${hit}/maps/${x.name}`)]));
   mapList(); $('msg').textContent = `${D.preview ? 'Ordner geöffnet.' : `OMSI 2 gefunden: ${winPath(hit)}.`} ${Object.keys(roots).length} Maps stehen zur Auswahl.`;
+}
+// Bus: Auswahl aus den .bus-Dateien im Ordner Vehicles (KI-Busse und Anhänger ausgeblendet)
+var BUSES = [];
+const NOBUS = /(^|[^a-z])(ki|ai)([^a-z]|$)|parked|_trail|trail[^a-z]|anh(a|ä)nger|nachläufer/i;
+async function busScan() {
+  const V = savedPath() + '/Vehicles'; if (!savedPath() || !await ok2(V)) return fillBus();
+  const out = [], dirs = (await D.fs.readdir(V).catch(() => [])).filter(x => x.isDirectory).map(x => x.name);
+  for (let i = 0; i < dirs.length; i += 25) await Promise.all(dirs.slice(i, i + 25).map(async d => {
+    const L = (await D.fs.readdir(`${V}/${d}`).catch(() => [])).filter(x => x.isFile && /\.bus$/i.test(x.name) && !NOBUS.test(x.name) && !NOBUS.test(d));
+    for (const f of L) { try { const t = C.decode(await D.fs.readFile(`${V}/${d}/${f.name}`)).split(/\r\n|\n|\r/), k = t.findIndex(x => x.trim().toLowerCase() === '[friendlyname]');
+      const mk = k >= 0 ? (t[k + 1] ?? '').trim() : '', md = k >= 0 ? (t[k + 2] ?? '').trim() : '';
+      out.push({ group: d.replace(/_/g, ' '), name: md || mk || f.name.replace(/\.bus$/i, ''), file: f.name }); } catch {} }
+  }));
+  const seen = new Map(); for (const b of out) { const k = b.group + '|' + b.name; seen.set(k, (seen.get(k) ?? 0) + 1); }
+  BUSES = out.map(b => ({ ...b, label: seen.get(b.group + '|' + b.name) > 1 ? `${b.name} (${b.file.replace(/\.bus$/i, '')})` : b.name })).sort((a, b) => a.group.localeCompare(b.group, 'de') || a.label.localeCompare(b.label, 'de', { numeric: true }));
+  fillBus();
+}
+function fillBus() {
+  const v = duty().bus ?? '', G = new Map(); for (const b of BUSES) (G.get(b.group) ?? G.set(b.group, []).get(b.group)).push(b);
+  const val = b => b.label, has = BUSES.some(b => val(b) === v);
+  $('bus').innerHTML = `<option value="">${BUSES.length ? 'Bus wählen' : 'Keine Busse gefunden'}</option>` + (v && !has ? `<option>${esc(v)}</option>` : '') + [...G].map(([g, L]) => `<optgroup label="${esc(g)}">${L.map(b => `<option value="${esc(val(b))}">${esc(b.label)}</option>`).join('')}</optgroup>`).join('');
+  $('bus').value = v;
+updates();
+// Updates (nur im Programm): neue Version aus dem GitHub-Repository melden und auf Klick installieren
+async function updates() {
+  if (!D.updateCheck) return;
+  $('updset').hidden = false;
+  try { $('ver').textContent = $('verh').textContent = 'Version ' + await D.version(); } catch {}
+  const mode = () => { try { return localStorage.getItem('omsi-dienst-update') || 'ask'; } catch { return 'ask'; } };
+  const setMode = m => { try { localStorage.setItem('omsi-dienst-update', m); } catch {} for (const r of document.querySelectorAll('[name=updm]')) r.checked = r.value === m; };
+  setMode(mode());
+  for (const r of document.querySelectorAll('[name=updm]')) r.onchange = () => setMode(r.value);
+  const clean = e => String(e?.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  const install = async u => { $('updh').textContent = 'Update wird installiert'; $('updt').textContent = `Version ${u.latest} wird geladen. Der Dienstplaner startet danach neu.`; $('updgo').disabled = true; $('updlater').hidden = true; $('updal').hidden = true; if (!$('updd').open) $('updd').showModal();
+    try { await D.updateInstall(); } catch (e) { $('updh').textContent = 'Update fehlgeschlagen'; $('updt').textContent = clean(e) + ' Die bisherige Version bleibt.'; $('updgo').disabled = false; $('updlater').hidden = false; } };
+  const show = u => {
+    $('updh').textContent = `Version ${u.latest} ist da`; $('updn').textContent = u.notes ? 'Neu: ' + u.notes : '';
+    $('updt').textContent = u.setup ? `Du hast ${u.current}. Diese Version braucht ein neues Setup: Lade den aktuellen Stand von GitHub, baue ihn mit „npm run setup“ und installiere ihn.` : `Du hast ${u.current}. Das Update dauert nur ein paar Sekunden.`;
+    $('updgo').hidden = u.setup; $('updweb').hidden = !u.setup; $('updal').hidden = u.setup; $('updauto').checked = mode() === 'auto'; $('updgo').disabled = false; $('updlater').hidden = false;
+    $('updgo').onclick = () => { if ($('updauto').checked) setMode('auto'); install(u); };
+    $('updd').showModal();
+  };
+  $('updlater').onclick = $('updx').onclick = () => $('updd').close();
+  $('updnow').onclick = async () => { $('updm').textContent = 'Suche …'; try { const u = await D.updateCheck(); $('updm').textContent = u.available ? '' : `Du hast die neueste Version (${u.current}).`; if (u.available) { $('dlg').close(); show(u); } } catch (e) { $('updm').textContent = 'Keine Verbindung zu GitHub. ' + clean(e); } };
+  let u; try { u = await D.updateCheck(); } catch { return; } // ohne Internet einfach weiter
+  if (!u?.available) return;
+  if (mode() === 'auto' && !u.setup) install(u); else show(u);
+}
 }
 async function findOmsi(fresh) {
   const ok = async p => { try { return await D.fs.exists(p + '/maps'); } catch { return false; } };
@@ -414,32 +455,7 @@ useMap(C.build('', []), true); mapList();
   if (!m && stored.length) m = await getMap('map:' + [...stored].sort(nat)[0]);
   if (!m && D.sample) try { m = await D.sample(); await putMap(m); await listStored(); } catch {}
   if (m && demo && !reading) useMap(m, false); mapList();
-  await findOmsi();
+  await findOmsi(); busScan();
 })();
-updates();
-// Updates (nur im Programm): neue Version aus dem GitHub-Repository melden und auf Klick installieren
-async function updates() {
-  if (!D.updateCheck) return;
-  $('updset').hidden = false;
-  try { $('ver').textContent = $('verh').textContent = 'Version ' + await D.version(); } catch {}
-  const mode = () => { try { return localStorage.getItem('omsi-dienst-update') || 'ask'; } catch { return 'ask'; } };
-  const setMode = m => { try { localStorage.setItem('omsi-dienst-update', m); } catch {} for (const r of document.querySelectorAll('[name=updm]')) r.checked = r.value === m; };
-  setMode(mode());
-  for (const r of document.querySelectorAll('[name=updm]')) r.onchange = () => setMode(r.value);
-  const clean = e => String(e?.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
-  const install = async u => { $('updh').textContent = 'Update wird installiert'; $('updt').textContent = `Version ${u.latest} wird geladen. Der Dienstplaner startet danach neu.`; $('updgo').disabled = true; $('updlater').hidden = true; $('updal').hidden = true; if (!$('updd').open) $('updd').showModal();
-    try { await D.updateInstall(); } catch (e) { $('updh').textContent = 'Update fehlgeschlagen'; $('updt').textContent = clean(e) + ' Die bisherige Version bleibt.'; $('updgo').disabled = false; $('updlater').hidden = false; } };
-  const show = u => {
-    $('updh').textContent = `Version ${u.latest} ist da`; $('updn').textContent = u.notes ? 'Neu: ' + u.notes : '';
-    $('updt').textContent = u.setup ? `Du hast ${u.current}. Diese Version braucht ein neues Setup: Lade den aktuellen Stand von GitHub, baue ihn mit „npm run setup“ und installiere ihn.` : `Du hast ${u.current}. Das Update dauert nur ein paar Sekunden.`;
-    $('updgo').hidden = u.setup; $('updweb').hidden = !u.setup; $('updal').hidden = u.setup; $('updauto').checked = mode() === 'auto'; $('updgo').disabled = false; $('updlater').hidden = false;
-    $('updgo').onclick = () => { if ($('updauto').checked) setMode('auto'); install(u); };
-    $('updd').showModal();
-  };
-  $('updlater').onclick = $('updx').onclick = () => $('updd').close();
-  $('updnow').onclick = async () => { $('updm').textContent = 'Suche …'; try { const u = await D.updateCheck(); $('updm').textContent = u.available ? '' : `Du hast die neueste Version (${u.current}).`; if (u.available) { $('dlg').close(); show(u); } } catch (e) { $('updm').textContent = 'Keine Verbindung zu GitHub. ' + clean(e); } };
-  let u; try { u = await D.updateCheck(); } catch { return; } // ohne Internet einfach weiter
-  if (!u?.available) return;
-  if (mode() === 'auto' && !u.setup) install(u); else show(u);
-}
+
 }

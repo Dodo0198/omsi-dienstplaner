@@ -1,7 +1,7 @@
 {
   "name": "dienstplaner-omsi2",
   "productName": "Dienstplaner OMSI 2",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "description": "Stellt aus OMSI-2-Fahrplänen Fahrerdienste zusammen",
   "author": "Dienstplaner",
   "main": "boot.js",
