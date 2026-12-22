@@ -1,8 +1,8 @@
 {
- "version": "0.6.4",
+ "version": "0.6.5",
  "boot": 1,
  "minShell": 99,
- "notes": "Neue Dienste bekommen eine zufällige sechsstellige Nummer; dein Name wird einmal abgefragt und als Fahrer eingetragen.",
+ "notes": "Bestehende Dienste mit kurzer Nummer (z. B. 1) bekommen einmalig eine sechsstellige Nummer.",
  "app": [
   {
    "path": "main.js",
@@ -14,7 +14,7 @@
   },
   {
    "path": "web/app.js",
-   "sha256": "14eb0d1c2116dcbebcdebd1b4cda6b9074ba5a3bceb9388ddb133d1a740bc8f6"
+   "sha256": "c2d2a6303e0427d23202a7aebce46e8a3c00d312d4ba7f29f3f6190d9eb96230"
   },
   {
    "path": "web/core.js",

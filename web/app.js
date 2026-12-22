@@ -35,6 +35,7 @@ function useMap(m, isDemo) {
   S = { date: today, kind: '', ua: true, stops: false, duties: [], cur: 0, ops: {}, ...old, opt: { ...OPT, ...old?.opt, ...(old?.opt && !old.optV ? { pre: old.opt.pre === 10 ? 5 : old.opt.pre, brk: old.opt.brk === 30 ? 15 : old.opt.brk } : {}) }, optV: 2, auto: { ...AUTO, ...old?.auto, beg: begSet || clockNow() } };
   if ('stick' in S.auto) { delete S.auto.stick; S.auto.line = ''; }
   if (!S.duties.length) S.duties = [blank()];
+  if (!S.nrV) { for (const d of S.duties) if (/^\d{1,5}$/.test(String(d.nr).trim())) d.nr = newNr(); S.nrV = 1; } // alte Nummern wie 1, 2 einmalig ersetzen
   S.cur = Math.min(S.cur, S.duties.length - 1);
   ibis = m.hof ? C.ibis(m.hof) : () => ({ line: '', route: '', dest: '' }); load(); if (!isDemo && (!(m.v >= VER) || m.hof && m.hof.ivu === undefined)) $('msg').textContent = 'Diese Map wurde mit einer älteren Version eingelesen. Klick auf „Neu einlesen“, damit auch die IBIS-Codes erscheinen.';
   if (!old) {
